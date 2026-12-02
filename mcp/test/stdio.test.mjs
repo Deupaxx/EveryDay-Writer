@@ -32,7 +32,7 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     await client.connect(transport);
     assert.equal(client.getServerVersion().name, 'everyday-writer');
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(tool => tool.name).sort(), ['document_statistics', 'get_voice_profile_template']);
+    assert.deepEqual(tools.map(tool => tool.name).sort(), ['document_statistics', 'get_illustration_guidance', 'get_voice_profile_template', 'get_writing_workflow']);
     const statistics = tools.find(tool => tool.name === 'document_statistics');
     assert.equal(statistics.inputSchema.properties.text.maxLength, 40);
     assert.deepEqual(statistics.outputSchema.required.sort(), ['characters', 'words']);
@@ -54,6 +54,22 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     assert.equal(template.content[0].text, source);
     const invalidTemplate = await client.callTool({ name: 'get_voice_profile_template', arguments: { path: 'private.md' } });
     assert.equal(invalidTemplate.isError, true);
+    const illustration = await client.callTool({ name: 'get_illustration_guidance', arguments: {} });
+    const illustrationSource = await readFile(new URL('../illustration-guide.md', import.meta.url), 'utf8');
+    assert.equal(illustration.content[0].text, illustrationSource);
+    const invalidIllustration = await client.callTool({ name: 'get_illustration_guidance', arguments: { path: 'private.md' } });
+    assert.equal(invalidIllustration.isError, true);
+    const workflow = await client.callTool({ name: 'get_writing_workflow', arguments: { workflow: 'substack-notes' } });
+    assert.match(workflow.content[0].text, /skills\/substack-notes\/SKILL\.md/);
+    const notesSource = await readFile(new URL('../../skills/substack-notes/SKILL.md', import.meta.url), 'utf8');
+    assert.ok(workflow.content[0].text.includes(notesSource));
+    const invalidWorkflow = await client.callTool({ name: 'get_writing_workflow', arguments: { workflow: '../../private' } });
+    assert.equal(invalidWorkflow.isError, true);
+    const { prompts } = await client.listPrompts();
+    assert.deepEqual(prompts.map(prompt => prompt.name).sort(), ['substack-notes', 'tweets']);
+    const prompt = await client.getPrompt({ name: 'tweets' });
+    const tweetsSource = await readFile(new URL('../../skills/tweets/SKILL.md', import.meta.url), 'utf8');
+    assert.ok(prompt.messages[0].content.text.includes(tweetsSource));
     await assert.rejects(client.readResource({ uri: 'ew://guides/private-profile' }));
   });
 }

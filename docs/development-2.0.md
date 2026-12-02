@@ -2,6 +2,10 @@
 
 Updated 2026-12-01. This is the handoff for the 2.0 work. Keep evidence of completed checks here as each phase lands. The existing writing system and this experimental MCP have separate installation paths.
 
+2026-12-02 update: The local preview adds `get_illustration_guidance`, with a concise adaptation of Write Path Illustrator and its MIT notice. It offers modes, Pathling direction and prompt planning without making image-generation requests. Protocol tests passed for legacy and 2026-07-28 clients. A direct call from the connected Codex environment returned the guide. The full source skill has not been integrated and an AI-host creative workflow remains to be evaluated. Local vault access, research retrieval and remote hosting remain pending.
+
+2026-12-02 workflow update: The local preview exposes the checkout's Substack Notes and tweets skills with its core rules and voice onboarding instructions through an allowlisted `get_writing_workflow` tool. Server instructions describe when a client should invoke it for natural-language requests. The same two workflows are available as MCP prompts in clients that present them. Tests verify retrieval, prompt discovery and invalid workflow rejection for both protocol eras. Actual model routing and host prompt presentation remain unverified, and other writing skills are pending. No private voice profiles are read. The separate working-tree writing-permission changes must still be reconciled with public main.
+
 ## What is already here
 
 | Surface | Finding | Reuse or change |
