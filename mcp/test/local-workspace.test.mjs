@@ -9,6 +9,44 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 const entry = fileURLToPath(new URL('../stdio.mjs', import.meta.url));
 
+test('a fresh read-only session recovers the saved chapter question', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ew-cold-resume-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  async function connect(env) {
+    const client = new Client({ name: 'story-test', version: '1' });
+    await client.connect(new StdioClientTransport({
+      command: process.execPath, args: [entry], env: { EW_WORKSPACE_READ: root, ...env }
+    }));
+    return client;
+  }
+  const writer = await connect({ EW_WORKSPACE_WRITE: '1' });
+  const anchor = 'Mara opened the letter.';
+  const question = 'Does Mara already know who sent it?';
+  try {
+    const call = async (name, args) => {
+      const result = await writer.callTool({ name, arguments: args });
+      assert.notEqual(result.isError, true, result.content[0]?.text);
+    };
+    await call('create_workspace_folder', { id: 'Manuscript' });
+    await call('create_workspace_note', { id: 'Manuscript/Chapter One.md', content: 'Yesterday ' + anchor + '\r\n' + anchor });
+    await call('create_workspace_note', { id: 'Manuscript/00 - Story Hub.md', content:
+      '## Resume\n- Chapter: "Chapter One.md"\n- Anchor: "' + anchor + '"\n- Question: "' + question + '"' });
+  } finally {
+    await writer.close();
+  }
+  const reader = await connect({});
+  try {
+    const result = await reader.callTool({ name: 'resume_workspace_chapter', arguments: { folder: 'Manuscript' } });
+    const saved = JSON.parse(result.content[0].text);
+    assert.equal(saved.chapter, 'Chapter One.md');
+    assert.equal(saved.anchor, anchor);
+    assert.equal(saved.question, question);
+    assert.ok(saved.excerpt.includes(anchor));
+  } finally {
+    await reader.close();
+  }
+});
+
 test('opt-in workspace reads and searches stay within the configured folder', { timeout: 15000 }, async t => {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'ew-workspace-test-'));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));

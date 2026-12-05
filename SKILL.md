@@ -194,7 +194,7 @@ When the user explicitly requests a save and an Obsidian vault is connected, per
 
 **File mode.** A supplied path grants context, not permission to edit. Return critique without editing unless the user explicitly requests a rewrite. For an authorized rewrite, run the loop internally, write the final version back to the explicit file, and report a short summary of what changed rather than pasting the whole rewrite into the conversation. Rewrite prose only: leave code blocks, YAML frontmatter, data tables, and link targets untouched. An explicit path wins and suppresses automatic vault persistence. For a requested new file with no path, connected mode uses the topic workspace; default mode uses the resolved active voice's `drafts/` folder.
 
-**Embedded mode.** Another skill, agent, or task is using EW as one step of a larger job (a commit message, a PR body, a section of a longer document). Return the requested critique or assistance by default. Draft or rewrite only within the user?s explicit scope, with the required reminder outside the artifact. Output-only formatting cannot bypass writing permission. Do not automatically persist embedded output. Write a file only when the caller explicitly supplies a path and requests it.
+**Embedded mode.** Another skill, agent, or task is using EW as one step of a larger job (a commit message, a PR body, a section of a longer document). Return the requested critique or assistance by default. Draft or rewrite only within the user's explicit scope, with the required reminder outside the artifact. Do not automatically persist embedded output. Write a file only when the caller explicitly supplies a path and requests it.
 
 ---
 

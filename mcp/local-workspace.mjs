@@ -5,6 +5,16 @@ import crypto from 'node:crypto';
 const maxBytes = 100_000;
 const maxFiles = 1000;
 
+function* entriesIn(directory) {
+  const handle = fs.opendirSync(directory);
+  try {
+    let entry;
+    while ((entry = handle.readSync()) !== null) yield entry;
+  } finally {
+    handle.closeSync();
+  }
+}
+
 // The grant is supplied by the person starting the local server, never by an MCP call.
 export function openWorkspace(grant) {
   if (!grant) return null;
@@ -80,10 +90,9 @@ export function openWorkspace(grant) {
       inspectRoot();
       const { dir, prefix } = pending.pop();
       inspect(dir, true);
-      const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
-      for (const entry of entries) {
-        if (entry.name.startsWith('.')) continue;
+      for (const entry of entriesIn(dir)) {
         if (++visited > maxFiles) { truncated = true; break; }
+        if (entry.name.startsWith('.')) continue;
         const id = prefix ? prefix + '/' + entry.name : entry.name;
         if (entry.isSymbolicLink()) continue;
         if (entry.isDirectory()) pending.push({ dir: path.join(dir, entry.name), prefix: id });
@@ -112,8 +121,13 @@ export function openWorkspace(grant) {
     let createdTemp = false;
     let published = false;
     try {
-      fs.writeFileSync(temp, content, { encoding: 'utf8', flag: 'wx' });
+      const handle = fs.openSync(temp, 'wx', 0o600);
       createdTemp = true;
+      try {
+        fs.writeFileSync(handle, content, 'utf8');
+      } finally {
+        fs.closeSync(handle);
+      }
       resolve(id, true);
       fs.linkSync(temp, target);
       published = true;

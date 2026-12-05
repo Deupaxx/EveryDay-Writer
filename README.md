@@ -274,7 +274,7 @@ Voice: client-acme
 | `/ew:scene-structure` | Fiction scenes, chapters, prose |
 | `/ew:script-writing` | Screenplays, TV, YouTube, documentary, video essay, sketch, and short-form scripts |
 | `/ew:world-builder` | World bible questioner, draft cartography, generator, Obsidian graph notes, and operation repair |
-| `/ew:audit` | Before/after rewrite with failure analysis |
+| `/ew:audit` | Editorial critique, with a before/after comparison on explicit request |
 | `/ew:voice` | List, switch, add, import, recalibrate, delete, or repair voices |
 | `/ew:workspace` | Inspect, connect, disconnect, migrate, organize, or repair the local Obsidian workspace |
 | `/ew:failure-library` | Annotated AI-slop failure patterns |

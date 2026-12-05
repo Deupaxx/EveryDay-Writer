@@ -10,6 +10,8 @@ To enable experimental creation of notes and folders, also set `EW_WORKSPACE_WRI
 
 This is an experimental preview. Path checks reject redirects, but they have not been proven safe against another process replacing a directory at the same instant as a read or write. Use a disposable test folder until concurrent path replacement has been addressed.
 
+For “Where did I leave off?”, the read grant also exposes `resume_workspace_chapter`. It reads the story hub and its referenced chapter and optional note through the same workspace checks. The response includes the saved line, editorial question and up to 4,000 characters of excerpts. A client can call it directly in a fresh session.
+
 Ask the preview “Count the words and characters in this paragraph” or “Show me the blank voice profile worksheet.” The worksheet is also available in the client's MCP resource browser as **Blank writer voice profile**. It is the empty template shipped with Everyday Writer. Your completed profile stays in your writing environment.
 
 For illustration planning, ask “Use Everyday Writer's illustration guidance to suggest visual metaphors for this essay.” The client can use the returned Write Path Illustrator guidance to prepare a shot list or image prompt. The MCP does not call an image generator. Image generation, where available, is handled by the user's AI client and its own terms.
@@ -18,9 +20,9 @@ For writing, ask naturally for help with a newsletter, Substack Note, X post, Li
 
 Clients that display MCP prompts can also show shortcuts such as `substack-notes`, `tweets`, `outline`, and `newsletter-creative`. Claude Code documents these as `/servername:promptname` commands. The precise command and visibility depend on the client. Automatic selection depends on the client and model and still needs an end-to-end behavior test.
 
-The server supplies public guidance only. It does not retrieve your personal voice profile. If your client cannot access it, provide the relevant voice context or follow the onboarding guidance.
+With workspace access disabled, the server supplies public guidance. With a read grant, notes in the selected folder can be retrieved, including profiles stored there. If your client cannot access it, provide the relevant voice context or follow the onboarding guidance.
 
-The server runs on your computer and requires no account or API key. Your AI application sets its own subscription, usage and data-handling terms. Use the existing [skill installation guide](../docs/distribution.md) for the full writing workflows. Obsidian access, Notes research and a hosted URL are later phases.
+The server runs on your computer and requires no account or API key. Your AI application sets its own subscription, usage and data-handling terms. Use the existing [skill installation guide](../docs/distribution.md) for the full writing workflows. You can try the workspace tools against a disposable Obsidian project folder.
 
 ## Set up from this checkout
 
@@ -44,7 +46,7 @@ Restart the client or reload its MCP connections and look for `document_statisti
 - The tool counts the exact text supplied, including Markdown punctuation, frontmatter and line endings. Words follow English-locale word segmentation. Characters are Unicode code points. Spaces and line endings count. These are source-text counts for comparing drafts.
 - Inputs default to a limit of 50,000 UTF-16 code units. To lower it, set `EW_MAX_TEXT_LENGTH` in the client's server environment to an integer from 1 to 50000. Invalid settings stop startup. Split long manuscripts into sections before counting.
 - If the client reports a startup error, check `node --version`, repeat the dependency install above, and confirm that the checkout still contains `core/voice-profile-template.md`. If a desktop client cannot locate Node, enter its absolute executable path.
-- Launch Node directly through the client. Starting the script in a terminal waits for protocol input. The server prints no startup banner, stores no submitted text and makes no network requests.
+- Launch Node directly through the client. Starting the script in a terminal waits for protocol input. The server prints no startup banner, can save submitted text locally when write access is enabled, and makes no network requests.
 - To remove this preview from Codex, run `codex mcp remove everyday-writer`. Other clients can remove the connection from their MCP settings.
 
 See the [development record](../docs/development-2.0.md) for sources, observed host behavior, integration decisions and release gates.

@@ -4,12 +4,16 @@ on:
   push:
     paths:
       - 'mcp/**'
-      - 'core/voice-profile-template.md'
+      - 'core/**'
+      - 'onboarding/**'
+      - 'skills/**'
       - '.github/workflows/mcp.yml'
   pull_request:
     paths:
       - 'mcp/**'
-      - 'core/voice-profile-template.md'
+      - 'core/**'
+      - 'onboarding/**'
+      - 'skills/**'
       - '.github/workflows/mcp.yml'
 
 permissions:

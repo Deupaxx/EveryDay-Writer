@@ -27,10 +27,8 @@ function readMarkdown(root, name) {
   return fs.readFileSync(resolved, 'utf8');
 }
 
-function run(folder) {
-  if (!folder) fail('Provide the story folder path.');
-  const root = fs.realpathSync(folder);
-  const hub = readMarkdown(root, '00 - Story Hub.md');
+function resumeChapter(readNote) {
+  const hub = readNote('00 - Story Hub.md');
   const sections = [...hub.matchAll(/^## Resume\s*\r?$/gm)];
   if (sections.length !== 1) fail('Add exactly one Resume section to the story hub by saving your place.');
   const start = sections[0].index + sections[0][0].length;
@@ -47,17 +45,25 @@ function run(folder) {
   }
   if (!fields.Chapter || !fields.Anchor || !fields.Question) fail('Resume needs Chapter, Anchor and Question. Save your place again.');
   if (/[\r\n]/.test(fields.Anchor) || fields.Anchor.length > 300) fail('The anchor must be a single line of at most 300 characters. Save your place again.');
-  const chapter = readMarkdown(root, fields.Chapter);
-  const first = chapter.indexOf(fields.Anchor);
+  const chapter = readNote(fields.Chapter);
+  const lines = chapter.split('\n');
+  let first = -1;
+  let offset = 0;
+  for (const line of lines) {
+    if (line.replace(/\r$/, '') === fields.Anchor) {
+      if (first >= 0) fail('The saved anchor occurs more than once. Save a unique line.');
+      first = offset;
+    }
+    offset += line.length + 1;
+  }
   if (first < 0) fail('The saved anchor is missing. Save your current place again.');
-  if (chapter.indexOf(fields.Anchor, first + 1) >= 0) fail('The saved anchor occurs more than once. Save a unique line.');
   const from = Math.max(0, first - 1200);
   const excerpt = chapter.slice(from, Math.min(chapter.length, first + fields.Anchor.length + 1200)).slice(0, 3000);
-  const result = { chapter: fields.Chapter, question: fields.Question, excerpt };
+  const result = { chapter: fields.Chapter, anchor: fields.Anchor, question: fields.Question, excerpt };
   if (fields.Note || fields.Heading) {
     try {
       if (!fields.Note || !fields.Heading) fail('Both Note and Heading are required.');
-      const note = readMarkdown(root, fields.Note);
+      const note = readNote(fields.Note);
       const lines = note.split(/\r?\n/);
       const positions = [];
       lines.forEach((line, index) => {
@@ -80,9 +86,15 @@ function run(folder) {
   return result;
 }
 
-try {
-  console.log(JSON.stringify(run(process.argv[2]), null, 2));
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+module.exports = { resumeChapter };
+
+if (require.main === module) {
+  try {
+    if (!process.argv[2]) fail('Provide the story folder path.');
+    const root = fs.realpathSync(process.argv[2]);
+    console.log(JSON.stringify(resumeChapter(name => readMarkdown(root, name)), null, 2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

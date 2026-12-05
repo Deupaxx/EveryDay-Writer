@@ -87,7 +87,7 @@ skills/
   scene-structure/SKILL.md       # Scene construction
   script-writing/SKILL.md        # Screenplays
   world-builder/SKILL.md         # Journaled multi-file world-building and operation repair
-  audit/SKILL.md                 # Before/after rewrite comparison
+  audit/SKILL.md                 # Editorial critique by default
   outline/SKILL.md               # Idea-to-outline engine
   failure-library/SKILL.md       # Annotated AI-slop failure patterns
   voice/SKILL.md                 # Voice management: list, switch, new, import, edit, delete, repair
