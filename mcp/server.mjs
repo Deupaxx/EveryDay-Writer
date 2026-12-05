@@ -46,6 +46,12 @@ export function createServer({ voiceTemplate, illustrationGuide, writingFiles, m
   }
 
   if (workspace && workspaceWrite) {
+    server.registerTool('create_workspace_folder', {
+      description: 'Create one new folder within the configured workspace. The parent folder must exist. Use only when the writer explicitly requests creation.',
+      inputSchema: z.strictObject({ id: z.string().min(1).max(1024) }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+    }, async ({ id }) => ({ content: [{ type: 'text', text: JSON.stringify(workspace.createDirectory(id)) }] }));
+
     server.registerTool('create_workspace_note', {
       description: 'Create a new Markdown note in an existing directory of the configured workspace. Use only when the writer explicitly requests a save. Existing files are never replaced.',
       inputSchema: z.strictObject({ id: z.string().min(1).max(1024), content: z.string().max(50000) }),

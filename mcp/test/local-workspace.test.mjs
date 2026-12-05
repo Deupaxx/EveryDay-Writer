@@ -30,6 +30,7 @@ test('opt-in workspace reads and searches stay within the configured folder', { 
   assert(names.includes('read_workspace_note'));
   assert(names.includes('search_workspace_notes'));
   assert(!names.includes('create_workspace_note'));
+  assert(!names.includes('create_workspace_folder'));
   const call = (name, args) => client.callTool({ name, arguments: args });
   const read = await call('read_workspace_note', { id: 'Drafts/Chapter One.md' });
   assert.match(JSON.parse(read.content[0].text).text, /lantern/);
@@ -63,6 +64,12 @@ test('separate write grant creates notes without replacing existing files', { ti
   t.after(() => client.close());
   await client.connect(transport);
   const create = (id, content) => client.callTool({ name: 'create_workspace_note', arguments: { id, content } });
+  const folder = id => client.callTool({ name: 'create_workspace_folder', arguments: { id } });
+  assert.notEqual((await folder('Characters')).isError, true);
+  assert.notEqual((await create('Characters/Fictional Writer.md', '# Fictional Writer\n')).isError, true);
+  assert.equal((await folder('Characters')).isError, true);
+  assert.equal((await folder('../outside')).isError, true);
+  assert.equal((await folder('Missing/Child')).isError, true);
   const results = await Promise.all([create('Drafts/New note.md', 'first'), create('Drafts/New note.md', 'second')]);
   assert.equal(results.filter(result => !result.isError).length, 1);
   const contents = fs.readFileSync(path.join(root, 'Drafts', 'New note.md'), 'utf8');
@@ -71,5 +78,6 @@ test('separate write grant creates notes without replacing existing files', { ti
   assert.equal(fs.readFileSync(path.join(root, 'Drafts', 'New note.md'), 'utf8'), contents);
   assert.equal((await create('../outside.md', 'outside')).isError, true);
   assert.equal((await create('Missing/note.md', 'missing parent')).isError, true);
+  assert.equal((await create('Drafts/Oversized.md', '🌱'.repeat(20000) + '界'.repeat(10000))).isError, true);
   assert.deepEqual(fs.readdirSync(path.join(root, 'Drafts')), ['New note.md']);
 });

@@ -32,21 +32,21 @@ export function openWorkspace(grant) {
     }
   }
 
-  function resolve(id, create = false) {
+  function resolve(id, create = false, directory = false) {
     if (typeof id !== 'string' || !id || path.isAbsolute(id) || id.includes('\\')) {
       throw new Error('Use a workspace-relative Markdown path with forward slashes.');
     }
     const parts = id.split('/');
     if (parts.some(part => !part || part === '.' || part === '..' || part.startsWith('.') ||
         /[<>:"|?*\x00-\x1f]/.test(part) || /[ .]$/.test(part)) ||
-        !parts.at(-1).toLowerCase().endsWith('.md')) {
-      throw new Error('Use a workspace-relative Markdown path without hidden or parent components.');
+        (!directory && !parts.at(-1).toLowerCase().endsWith('.md'))) {
+      throw new Error('Use a workspace-relative path without hidden or parent components.');
     }
     let current = root;
     inspectRoot();
     for (let i = 0; i < parts.length; i++) {
       current = path.join(current, parts[i]);
-      if (!create || i < parts.length - 1) inspect(current, i < parts.length - 1);
+      if (!create || i < parts.length - 1) inspect(current, directory || i < parts.length - 1);
     }
     return current;
   }
@@ -105,6 +105,7 @@ export function openWorkspace(grant) {
   }
 
   function create(id, content) {
+    if (Buffer.byteLength(content, 'utf8') > maxBytes) throw new Error('The Markdown file is too large.');
     const target = resolve(id, true);
     const parent = path.dirname(target);
     const temp = path.join(parent, '.ew-create-' + crypto.randomBytes(16).toString('hex'));
@@ -127,5 +128,11 @@ export function openWorkspace(grant) {
     return { id };
   }
 
-  return { read, search, create };
+  function createDirectory(id) {
+    const target = resolve(id, true, true);
+    fs.mkdirSync(target);
+    return { id };
+  }
+
+  return { read, search, create, createDirectory };
 }
