@@ -1,15 +1,15 @@
 ---
 name: audit
 description: |
-  Rewrite existing text under the EW anti-AI rules and the writer's voice profile, then show a
-  structured before/after with specific failure analysis. Use when the user pastes a draft and
-  asks to fix, tighten, de-slop, humanize, critique, or improve it.
+  Critique existing writing under EW rules and the writer's voice profile. Use for audits,
+  reviews, and requests to improve a draft. Return editorial feedback by default; rewrite
+  or supply a before/after comparison only when the user explicitly requests replacement prose.
 license: MIT
 metadata:
   version: "0.3.0"
 ---
 
-# EW Skill — Before/After Audit
+# EW Skill — Editorial Audit
 
 **Dependency chain. Read these in order before writing anything:**
 
@@ -22,141 +22,54 @@ metadata:
 
 This chain applies on direct invocation (`/ew:audit`) exactly as it does on dispatch through `/ew`. Direct invocation skips routing, not constraints.
 
----
 
-## WHAT THIS SKILL IS FOR
+## Writing boundary
 
-The audit mode takes a piece of writing the user has already written and rewrites it under EW rules and the user's voice profile. The output is a structured before/after comparison. The goal is not to show off — it is to make the specific failures visible so the writer can see exactly what changed and why.
-
-This is a teaching tool as much as a rewriting tool. If the writer can't see what was wrong, they'll produce the same failures next time.
+Apply the writing-permission rule in `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3 before doing this task. Default to assistance or critique. Draft or rewrite publication prose only within an explicit user request, with the brief reminder outside the deliverable. All drafting instructions below are conditional on that authorization; direct invocation is not permission. Requested outlines, profiles, and reference/world records remain supporting work.
 
 ---
 
-## THE AUDIT PROCESS
+## Default: critique only
 
-### Step 1: Read the original
+An audit helps the writer see what needs attention and make their own revision. "Audit this," "tighten this," "improve this," and a pasted draft select critique, not a rewrite. Only an explicit request to rewrite, copyedit, or supply replacement wording selects the authorized rewrite mode below.
 
-When the user pastes text, read it fully before doing anything. Do not start annotating or rewriting immediately. Read it the way a skilled editor reads — looking for the pattern of the piece, not just surface errors.
+### Read and diagnose
 
-Ask one question if the format is unclear: "What was this written for — platform, audience, goal?" Do not ask this if the context is obvious from the text.
+Read the supplied text fully. If essential context is missing, ask one focused question about audience, format, or goal. Otherwise proceed. Prioritize meaning and structure before surface polish: unclear claims, missing support, contradictions, pacing, continuity, and voice mismatch.
 
-### Step 2: Identify the failures
+Apply the anti-AI rules with restraint. Look for clusters of patterns and their effect, not an isolated word or punctuation mark. A current-session sample outranks the profile for style; the profile outranks default style rules. Protect specific details, mixed feelings, deliberate quirks, and uneven human rhythm. Do not label prose AI-written based on these patterns.
 
-Before rewriting, identify exactly what is wrong. Categorize failures from `core/anti-ai-rules.md`:
+For factual gaps, identify what needs a source or clarification. Do not invent a fact, citation, belief, motive, or biographical detail. An existing claim is not automatically true because the writer supplied it. For fiction, separate a demonstrated contradiction from an inference or unresolved question.
 
-**Section 1 failures (banned words/phrases):** List every instance. No exceptions.
+### Return editorial feedback
 
-**Section 2 failures (sentence-level patterns):** Identify AI-patterned constructions — trailing -ing analysis phrases, stacked adjectives, passive significance statements.
+Give the most consequential findings first, normally three to five (fewer if that is all the text warrants). For each, provide:
 
-**Section 3 failures (tone patterns):** False urgency, performed vulnerability, breathless enthusiasm, hedging where confidence is warranted.
+- A short exact quote or passage location.
+- The problem and its effect on the reader.
+- A question or revision action the writer can use, without supplying replacement prose.
 
-**Section 4 failures (structural patterns):** Warm-up paragraphs that delay the point, conclusions that restate rather than land, throat-clearing.
+Name what should survive revision and suggest the next useful pass. Respect a narrower request such as continuity-only or argument-only review. If no substantive problem is supported, say so; do not manufacture edits to fill a format. Do not output an AFTER draft or modify the source file in this mode.
 
-**Section 5 failures (format-specific patterns):** Check against the relevant sub-skill's rules if the format is identifiable.
+**Stop after the critique.** The writer revises. A request for another review repeats critique; it does not authorize rewriting.
 
-**Voice profile failures:** Things that contradict the user's confirmed voice fingerprint — wrong sentence length, wrong emotional temperature, wrong register.
+## Explicit rewrite mode
 
-Do not share this full failure list with the user yet. Use it to guide the rewrite.
+Enter this mode only when the user explicitly requests replacement wording or copyediting. Confirm the scope from the conversation, give the brief authorship reminder once outside the deliverable, and proceed without asking for the same permission again. A request for one paragraph or grammar fixes only does not authorize a whole-piece rewrite.
 
-### Step 2b: Identify what must survive
+Read and diagnose as above, then revise only the authorized text. Preserve the writer's meaning and protected details. Use visible brackets or ask when essential facts are missing; never make an unsupported claim more specific by inventing evidence. Flag questionable claims rather than silently making new claims on the writer's behalf.
 
-This step is not optional, and skipping it is the most common way an audit makes a piece worse.
+Run the two-pass review privately and check the revised text for unsupported additions, changed intent, voice drift, and over-correction. Do not expose internal deliberation; provide concise editorial reasons when requested or in comparison mode.
 
-Before you change a word, mark two things:
+### Deliver within the requested format
 
-**What is protected under Section 10.** Specific hard-to-invent detail, mixed feelings, era-bound references, genuine asides, uneven rhythm, deliberate quirks. These are the parts a machine could not have produced. They come through the rewrite intact or the audit has failed, regardless of how much slop you removed.
+For a requested before/after comparison, show BEFORE (unchanged source), AFTER (authorized revision), WHAT CHANGED AND WHY (substantive editorial reasons), and a short VOICE MATCH note. For replacement text only, return only that text after the separate reminder. For explicit in-place editing, modify only the authorized file and passage and summarize the change; keep the reminder and audit commentary out of the file. If editing in place was not requested, leave the source file untouched.
 
-**What is a false positive under Section 9.** Run the flagged list from Step 2 against Section 9 and strike anything that is not actually a tell: a single em-dash, one *however*, formal vocabulary that is simply the right word, curly quotes, a clipped sentence used deliberately, a watched phrase appearing inside a quotation. An isolated instance is not a pattern. If the only evidence against a sentence is one item from Section 9, leave the sentence alone.
+## Audit completion check
 
-Section 0.1 breaks ties. Where the writer's confirmed voice conflicts with a style rule, the voice wins.
-
-### Step 3: Rewrite
-
-Rewrite the piece:
-- Apply the rules from `core/anti-ai-rules.md`, filtered through Step 2b
-- Match the voice profile in `core/voice-profile.md`
-- Preserve the writer's argument and intent — do not change what they're saying, change how they're saying it
-- Enter late, leave early (if it's a scene or narrative)
-- Kill every throat-clearing sentence
-
-The rewrite should feel like the same writer on a better day — not a different writer.
-
-**The fabrication limit (Section 0.2).** The single largest risk in this skill: the fix for a vague sentence looks like a specific one, and the specifics are not yours to supply. Do not add a name, number, date, statistic, quotation, source, or event the writer did not provide. When a sentence needs a real detail to land, mark the gap in visible brackets and keep writing:
-
-> They grew fast in the first year. → They went from [starting number] to [ending number] customers in [timeframe].
-
-Brackets are the correct output here. They are visible, so they cannot ship by accident, and they show the writer precisely where their own material is needed. An invented specific that reads well is a worse defect than the vague sentence it replaced.
-
-Every claim in the original survives into the rewrite. The shape does not have to: compress the dull stretches, dwell where a person would, merge or split paragraphs freely. When preserving the information and mirroring the original structure pull against each other, the information wins.
-
-### Step 3b: Interrogate before presenting
-
-Run the two-pass loop from Section 7.1 of `core/anti-ai-rules.md`. Answer the three questions for yourself, revise, then move to Step 4. In this skill, question 2 is the one that catches real defects:
-
-> Does this rewrite state any fact, name, number, date, quote, or source that was not in the original?
-
-Any yes is a defect. Fix it before the writer sees the draft.
-
-### Step 4: Present the comparison
-
-Present in this exact format:
-
----
-
-**BEFORE**
-
-[Original text, unchanged]
-
----
-
-**AFTER**
-
-[Rewritten text]
-
----
-
-**WHAT CHANGED AND WHY**
-
-List only the substantive changes — not line edits, the pattern changes. Aim for 4–7 bullets. Each bullet names the failure category, quotes the original phrase, and states what it was replaced with and why.
-
-Format:
-- **[Failure category]:** "[original phrase]" → "[replacement]" — [one sentence on why this matters]
-
-Example:
-- **Banned phrase (Section 1):** "in today's fast-paced world" → removed entirely — setup phrase that announces nothing, delays the point
-- **Trailing -ing analysis (Section 2):** "creating a sense of urgency for the reader" → cut — the urgency should exist in the writing, not be announced
-- **Warm-up paragraph (Section 4):** First paragraph deleted — the argument started in paragraph 2; paragraph 1 was throat-clearing
-
----
-
-**VOICE MATCH**
-
-One sentence: how well the rewrite matches the voice profile, and what the dominant adjustment was.
-
-Example: "Rewrite tightened sentence length and removed first-person hedging — matches your 'direct, no-hedging' axis."
-
----
-
-## WHAT THIS SKILL DOES NOT DO
-
-- Does not rewrite to a different voice than the user's profile
-- Does not change the writer's argument, only the execution
-- Does not manufacture improvements — if the original is mostly clean, the before/after will show that
-- Does not add content that wasn't there — the audit rewrites, it doesn't expand
-
----
-
-## POST-GENERATION REVIEW
-
-After producing the before/after, stop. Re-read `core/anti-ai-rules.md` Sections 1–7 with the AFTER draft in front of you. The rewrite must not introduce new failures while fixing old ones. Fix any failures before presenting.
-
-The audit is only credible if the AFTER version is clean. A rewrite that fixes passive significance statements while introducing em-dash abuse is not a credible demonstration. Check the AFTER version with the same rigor you applied to the BEFORE.
-
-## PRE-AUDIT CHECKLIST
-
-- [ ] Have you read the original fully before identifying failures?
-- [ ] Have you checked against all relevant failure categories in `core/anti-ai-rules.md`?
-- [ ] Does the rewrite preserve the writer's argument and intent?
-- [ ] Does the rewrite match the voice profile — sentence length, register, emotional temperature?
-- [ ] Is the WHAT CHANGED AND WHY section specific enough to teach, not just list?
-- [ ] Have you run the AFTER version through `core/anti-ai-rules.md` Sections 1–7?
+- Did the output follow critique-only or explicitly authorized rewrite mode?
+- Is each finding grounded in the supplied text and relevant to the requested review?
+- Were human details and the writer's intended meaning protected?
+- Were unknown facts and uncertain interpretations identified rather than invented?
+- If rewriting, was the reminder delivered once and was the change limited to the authorized scope?
+- Were file changes limited to explicitly requested edits?

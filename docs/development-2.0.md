@@ -1,5 +1,19 @@
 # Everyday Writer 2.0 development record
 
+## Integration audit, 2026-12-05
+
+**Decision.** The integration branch is suitable for a supervised trial with a fictional writer in a disposable project folder. Release approval remains pending.
+
+| Area | Evidence and outstanding work |
+| --- | --- |
+| Writer control | The local and Cowork audit workflows default to critique. The world-builder now asks the writer to confirm and save proposed changes to canon. Twelve structural checks exercise the writing boundary. An AI-host trial still needs to demonstrate that critique leaves the manuscript and notes untouched. |
+| Chapter memory | A stdio client created a chapter and checkpoint, disconnected, and a fresh read-only server recovered the chapter, exact line and open question. The fixture supplies the checkpoint fields. It does not test whether the host can infer them from dialogue or safely update an existing checkpoint. |
+| Workspace access | Read access requires a startup folder grant. Write access also requires an explicit startup setting and supports exclusive creation of new Markdown files and folders. Search counts directory entries as it enumerates them and closes the directory when it reaches its limit. Replacing a directory concurrently remains a containment risk. Existing-note edits with conflict protection remain outstanding. |
+| Cost | Before the audit, the static source files assembled for a world-builder request contained 161,526 UTF-16 code units in this checkout. A dedicated resume lookup now bypasses that bundle. A general writing request still includes onboarding and voice material. Measure input and output tokens and clarification turns in the intended host before claiming savings. |
+| Distribution | Local checks covered 34 installer cases, both MCP protocol modes, the chapter CLI, package validation and the Claude ZIP. The release workflow now also runs the chapter and authorship regressions. A live Obsidian session and cross-platform CI evidence are separate from these local results. |
+
+For the supervised trial, start with an empty disposable project. Onboard a fictional writer, ask for critique, inspect the vault, then explicitly request a folder and new note. Save a chapter checkpoint and ask a fresh session where the writer stopped. Record which tools the host actually selected, which files changed, and the usage reported for save and resume. Keep a repeated save to an existing hub as a pending acceptance case until conflict-aware editing is available.
+
 Updated 2026-12-01. This is the handoff for the 2.0 work. Keep evidence of completed checks here as each phase lands. The existing writing system and this experimental MCP have separate installation paths.
 
 2026-12-02 update: The local preview adds `get_illustration_guidance`, with a concise adaptation of Write Path Illustrator and its MIT notice. It offers modes, Pathling direction and prompt planning without making image-generation requests. Protocol tests passed for legacy and 2026-07-28 clients. A direct call from the connected Codex environment returned the guide. The full source skill has not been integrated and an AI-host creative workflow remains to be evaluated. Local vault access, research retrieval and remote hosting remain pending.

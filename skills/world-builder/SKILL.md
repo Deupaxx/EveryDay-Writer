@@ -27,6 +27,11 @@ metadata:
 
 This sub-system serves the fiction skills. It does not write prose directly. It builds the scaffold the prose will hang on.
 
+
+## Writing boundary
+
+Apply the writing-permission rule in `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3 before doing this task. Default to assistance or critique. Draft or rewrite publication prose only within an explicit user request, with the brief reminder outside the deliverable. All drafting instructions below are conditional on that authorization; direct invocation is not permission. Requested outlines, profiles, and reference/world records remain supporting work.
+
 ---
 
 ## WHAT THIS SUB-SYSTEM IS FOR
@@ -40,6 +45,8 @@ Elaborate is not the goal. Usable is the goal.
 ---
 
 ## THE CORE PROCESSES
+
+**Chapter resume:** For a request to save a chapter position or resume it, read `chapter-resume.md` and follow that workflow before other world-building processes.
 
 **Phase 1 — Questioning (`questioner.md`):**
 The AI companion conducts a structured, layered dialogue with the writer to extract the world's essential elements. The questions move from the large (what kind of world is this?) to the specific (what does someone eat for breakfast in the capital city?). Not every question applies to every project — the sequence adapts to genre and scope.
@@ -101,7 +108,7 @@ Every rule in your world must have a consequence if broken or avoided. A world w
 
 When using `scene-structure.md` or `script-writing.md`, the world bible is the reference document. Before writing any scene set in a new location, check the bible. Before introducing a new faction, character, or rule — check whether it contradicts anything already established.
 
-When an Obsidian story folder exists, the graph notes are also reference documents. Character, place, faction, object, rule, and timeline notes must be checked before drafting scenes that touch them. If the draft establishes a durable fact, add it to the relevant note and to the continuity log.
+When an Obsidian story folder exists, the graph notes are also reference documents. Character, place, faction, object, rule, and timeline notes must be checked before drafting scenes that touch them. If a draft suggests a durable fact, surface it for the writer. Record it only when the writer confirms it and requests the update.
 
 Fast capture should feel nearly frictionless. The writer should be able to toss in a niche idea mid-flow and get a linked note back without having to fill out a form.
 

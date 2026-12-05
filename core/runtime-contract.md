@@ -20,9 +20,13 @@ Memory-only Cowork mode does not use filesystem configuration or vault behavior.
 
 ## Workspace persistence
 
-In a connected Obsidian vault, completed interactive writing is saved through the topic workspace rules in `core/obsidian-workspace.md`. Resolve or ask for the topic; when the user explicitly requests a named new topic, safely create its canonical structure first. Create a sanitized date-prefixed artifact without overwriting, add its frontmatter and hub link, and index it from the topic hub.
+When the user explicitly requests a save in a connected Obsidian vault, save through the topic workspace rules in `core/obsidian-workspace.md`. Resolve or ask for the topic; when the user explicitly requests a named new topic, safely create its canonical structure first. Create a sanitized date-prefixed artifact without overwriting, add its frontmatter and hub link, and index it from the topic hub.
 
-An explicit path wins and suppresses the automatic vault copy. Embedded mode explicitly suppresses automatic persistence. Default storage mode retains the existing per-voice draft fallback for requested file output with no path.
+An explicit path wins and suppresses an additional vault copy. Embedded mode explicitly suppresses automatic persistence. Default storage mode retains the existing per-voice draft fallback for requested file output with no path.
+
+## Writing permission
+
+Apply `core/anti-ai-rules.md` Section 0.3 before choosing the output. Default to critique and assistance. Publication prose requires an explicit request and a brief reminder. A file path alone does not authorize edits.
 
 ## Precedence
 
@@ -33,7 +37,7 @@ When constraints conflict, resolve them in this order. Higher number wins.
 3. The resolved voice profile.
 4. A writing sample the user supplies in the current session.
 
-Nothing overrides the operating standard or fabrication rule.
+Style precedence does not override the operating standard, fabrication rule, or writing-permission boundary.
 
 ## Fabrication rule
 
@@ -45,7 +49,7 @@ Fiction may invent story details. Rewriting, audit, nonfiction, and copy may not
 
 ## Two-pass loop
 
-Never present a first draft.
+Only run this drafting loop after the writing-permission check authorizes prose generation. In critique mode, review the feedback without creating replacement prose. Never present an unchecked generated draft.
 
 1. Draft without self-commentary.
 2. Re-read cold and privately answer the three questions in `core/anti-ai-rules.md` Section 7.1.
@@ -58,7 +62,9 @@ Present only the final unless the user asks for the audit trail.
 
 Before output, confirm:
 
-- The opening does real work.
+- The output stays within the requested scope; no unrequested prose generation or file edits.
+- If generating prose, the brief reminder was delivered outside the artifact.
+- The opening does real work when producing a publication draft.
 - No unsupported facts were added.
 - The voice profile and current-session samples were respected.
 - AI tells were removed in clusters, not over-corrected one by one.

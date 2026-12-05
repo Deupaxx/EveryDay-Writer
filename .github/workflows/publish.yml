@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
       - run: npm test
+      - run: npm run test:writing-boundary
+      - run: npm run test:chapter-resume
       - run: npm run check
       - run: npm run check:claude-skill
 

@@ -617,7 +617,7 @@ When updating an existing story folder:
 When writing a scene after the graph exists:
 
 - Read the story hub, world bible, relevant entity notes, open questions, and continuity log before drafting.
-- After drafting, update affected entity notes and the continuity log with any durable world facts established by the scene.
+- After drafting, identify any proposed changes to continuity. Update the relevant notes only when the writer confirms the facts and requests the save.
 
 ---
 
