@@ -19,3 +19,5 @@ The Note and Heading lines are optional together. Append the section to an exist
 For a resume, run `node "<installed world-builder skill directory>/scripts/resume-chapter.js" "<story folder>"`, replacing the placeholders with actual paths. Use the script output to identify the passage and return the saved question. If the script reports an error, explain its recovery instructions. If the optional note is stale, share the passage and report the note issue. Do not search the manuscript for a substitute or invent the writer's intentions. Ask the writer how they wish to proceed.
 
 The retrieved excerpts enter the AI client's context and may be sent to its provider. Resume does not update the continuity log, story canon, or any other file.
+
+In the local MCP preview, use `resume_workspace_chapter` directly for a lookup. For an explicitly requested checkpoint update, read the hub and use its version with `edit_workspace_note` to replace the unique Resume section. For a first checkpoint in an existing hub, anchor the insertion to a unique passage and preserve that passage. Report a conflict and reread the hub before retrying.

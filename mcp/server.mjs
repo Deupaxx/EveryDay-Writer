@@ -40,9 +40,9 @@ export function createServer({ voiceTemplate, illustrationGuide, writingFiles, m
       inputSchema: z.strictObject({ id: z.string().min(1).max(1024), offset: z.int().min(0).default(0) }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     }, async ({ id, offset }) => {
-      const note = workspace.read(id);
+      const { text: note, version } = workspace.snapshot(id);
       return { content: [{ type: 'text', text: JSON.stringify({
-        id, offset, text: note.slice(offset, offset + 6000),
+        id, offset, version, text: note.slice(offset, offset + 6000),
         nextOffset: offset + 6000 < note.length ? offset + 6000 : null
       }) }] };
     });
@@ -55,6 +55,15 @@ export function createServer({ voiceTemplate, illustrationGuide, writingFiles, m
   }
 
   if (workspace && workspaceWrite) {
+    server.registerTool('edit_workspace_note', {
+      description: 'Apply one explicitly requested edit to an existing note. Use the version from read_workspace_note and an exact unique passage. If a conflict is reported, read again and reconcile with the writer. previousFile identifies the saved original.',
+      inputSchema: z.strictObject({
+        id: z.string().min(1).max(1024), version: z.string().regex(/^[0-9a-f]{64}$/),
+        oldText: z.string().min(1).max(50000), newText: z.string().max(50000)
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false }
+    }, async args => ({ content: [{ type: 'text', text: JSON.stringify(workspace.edit(args)) }] }));
+
     server.registerTool('create_workspace_folder', {
       description: 'Create one new folder within the configured workspace. The parent folder must exist. Use only when the writer explicitly requests creation.',
       inputSchema: z.strictObject({ id: z.string().min(1).max(1024) }),

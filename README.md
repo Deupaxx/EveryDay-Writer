@@ -3,6 +3,8 @@
 ![Everyday Writer](assets/typing%20anime.gif)
 
 A writing skill system for professional writers, compatible with Codex, Claude Code, and Claude.ai Cowork.
+
+The local MCP is available as a **development preview** from a checkout of `main`. Contributors can run the protocol tests or try the fictional-writer workflow in a disposable Obsidian project. [Preview setup and workspace permissions](mcp/README.md)
 Built on an A-Player standard: results over hours, own the outcome, no coinflipping critical components.
 
 One root dispatcher, 13 writing sub-skills, one voice management skill, and one workspace management skill, all constrained by a voice fingerprint taken from your own writing and a set of anti-AI rules that get applied before anything ships.
