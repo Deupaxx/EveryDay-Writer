@@ -8,7 +8,7 @@ The [Everyday Writer 2.0 Product Direction Addendum](../Everyday%20Writer%202.md
 
 ## Development updates
 
-2026-12-05 integration update: The current upstream was cloned into `ew-integration/` at `f9bd562`. The local tracked changes were applied there as a three-way patch. Four files have unresolved conflicts: `CLAUDE.md`, `README.md`, `SKILL.md`, and `core/runtime-contract.md`. In particular, upstream connected-vault automatic persistence conflicts with the local explicit-save boundary. The integration checkout is a work in progress; local untracked files, including the chapter-resume helper and tests, have not yet been ported into it. Do not publish or treat it as a finished integration.
+2026-12-05 integration update: The current upstream was cloned into `ew-integration/` at `f9bd562`. The local writing changes, chapter-resume helper, and MCP workflow updates were reconciled there in commit `3dc4232`. Connected-vault saving now requires an explicit request in the principal workspace and runtime instructions. Package validation, all 34 installer checks, the 12 writing-boundary checks, chapter-resume regression tests, MCP stdio tests and Claude package validation passed in that checkout. These automated checks do not establish model adherence or complete vault behavior. The integration checkout has not been merged back into the original checkout.
 
 The local MCP world-builder catalog now includes chapter-resume guidance and states that the server cannot execute the helper itself. Both protocol modes passed the stdio suite with subprocess access. This provides guidance only; local MCP vault reads, writes, onboarding persistence and an end-to-end Obsidian test remain to be implemented and verified.
 
