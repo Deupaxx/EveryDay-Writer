@@ -151,7 +151,7 @@ Do not fabricate brief fields merely to make the notes look complete.
 
 ## Saving finished writing
 
-In connected mode, automatically save a **completed interactive writing artifact** after EW has run its final revision/checklist pass.
+In connected mode, save an artifact only when the user explicitly requests a file save. A request for writing or critique in chat does not authorize saving.
 
 - Draft or in-progress piece -> `Drafts/`
 - Working observation, outline, or durable thinking note -> `Notes/`

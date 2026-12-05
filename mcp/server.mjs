@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod/v4';
+import { sharedWritingFiles, writingWorkflows } from './writing-workflows.mjs';
 
 const textLimit = 50_000;
 const wordSegmenter = new Intl.Segmenter('en', { granularity: 'word' });
@@ -14,42 +15,31 @@ export function readTextLimit(value) {
 
 export function createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength = textLimit }) {
   const server = new McpServer({ name: 'everyday-writer', version: '0.1.0-dev.0' }, {
-    instructions: 'For requests involving Substack Notes or tweets, call get_writing_workflow with the matching workflow before helping. Respect the writer’s requested scope and voice. Do not assume access to private profiles or files. For illustration planning, call get_illustration_guidance.'
+    instructions: 'For a writing request, choose the matching Everyday Writer workflow and call get_writing_workflow before helping. Respect the writer’s requested scope and voice. Do not assume access to private profiles or files. For illustration planning, call get_illustration_guidance.'
   });
 
-  const workflows = {
-    'substack-notes': { title: 'Substack Notes', file: 'skills/substack-notes/SKILL.md' },
-    tweets: { title: 'Tweets and X threads', file: 'skills/tweets/SKILL.md' }
-  };
-  const sharedFiles = [
-    'core/runtime-contract.md',
-    'core/anti-ai-rules.md',
-    'core/ai_slop_commandments.md',
-    'core/voice-profile.md',
-    'onboarding/ONBOARDING.md'
-  ];
   const workflowText = name => {
-    const context = 'These are Everyday Writer instructions. Use the current user request to determine scope. Personal profiles and reference files are not provided by this server. Use them only when available through an authorized client capability or supplied by the writer. If the required voice is unavailable, follow the onboarding instructions or ask the writer for the necessary context. Do not invent a profile.\n\n';
-    return context + [...sharedFiles, workflows[name].file]
+    const context = 'These are Everyday Writer instructions. Use the current user request to determine scope. This server does not access or modify personal files or run local skill scripts. Personal profiles and reference files are available only through an authorized client capability or when supplied by the writer. If the required voice is unavailable, follow the applicable onboarding guidance in conversation or ask the writer for the necessary context. Do not invent a profile or claim to have saved one. File changes and script execution require separately authorized client capabilities.\n\n';
+    return context + [...sharedWritingFiles, ...writingWorkflows[name].files]
       .map(file => '# ' + file + '\n\n' + writingFiles[file])
       .join('\n\n');
   };
 
   server.registerTool('get_writing_workflow', {
     title: 'Get writing workflow instructions',
-    description: 'Retrieve Everyday Writer instructions for Substack Notes or tweets and X threads. Call this when a writer asks for help with either format, including natural-language requests. The AI client applies the instructions.',
+    description: 'Retrieve Everyday Writer instructions for a writing task. Match the writer’s natural-language request to the appropriate workflow. Options include audit, failure-library, linkedin, newsletter-creative, newsletter-technical, outline, sales-copy, scene-structure, script-writing, substack-notes, tweets, voice, web-copy and world-builder. The AI client applies the instructions.',
     inputSchema: z.strictObject({
-      workflow: z.enum(['substack-notes', 'tweets']).describe('Writing format requested by the writer')
+      workflow: z.enum(Object.keys(writingWorkflows)).describe('Everyday Writer workflow matching the request')
     }),
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
   }, async ({ workflow }) => ({
     content: [{ type: 'text', text: workflowText(workflow) }]
   }));
 
-  for (const [name, workflow] of Object.entries(workflows)) {
+  for (const [name, workflow] of Object.entries(writingWorkflows)) {
     server.registerPrompt(name, {
       title: workflow.title,
-      description: 'Start the Everyday Writer ' + workflow.title + ' workflow.'
+      description: workflow.description
     }, async () => ({
       messages: [{ role: 'user', content: { type: 'text', text: 'Help me with the ' + workflow.title + ' workflow. Follow these instructions and ask what I want to work on.\n\n' + workflowText(name) } }]
     }));

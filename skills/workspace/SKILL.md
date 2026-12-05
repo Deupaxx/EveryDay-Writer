@@ -26,6 +26,10 @@ This skill is for local filesystem environments only. In memory-only Cowork mode
 
 ---
 
+## Writing boundary
+
+Apply `core/anti-ai-rules.md` Section 0.3. Save or edit writing only when explicitly requested. Workspace lifecycle operations follow their own authorization and recovery rules.
+
 ## Commands
 
 | Invocation | Command |

@@ -4,7 +4,9 @@ Ask the preview “Count the words and characters in this paragraph” or “Sho
 
 For illustration planning, ask “Use Everyday Writer's illustration guidance to suggest visual metaphors for this essay.” The client can use the returned Write Path Illustrator guidance to prepare a shot list or image prompt. The MCP does not call an image generator. Image generation, where available, is handled by the user's AI client and its own terms.
 
-For writing, ask naturally for help with a Substack Note or an X post. The server describes when the client should retrieve the matching Everyday Writer workflow, including its core rules. It also offers `substack-notes` and `tweets` prompts for clients that display MCP prompts. For example, Claude Code documents these as `/servername:promptname` commands. The precise command and visibility depend on the client. Automatic selection depends on the client and model and still needs an end-to-end behavior test. Other writing workflows are not yet exposed through the MCP.
+For writing, ask naturally for help with a newsletter, Substack Note, X post, LinkedIn article, outline, script, fiction, website or sales copy, voice profile, world-building, or writing audit. The server describes when the client should retrieve the matching Everyday Writer workflow and its core rules.
+
+Clients that display MCP prompts can also show shortcuts such as `substack-notes`, `tweets`, `outline`, and `newsletter-creative`. Claude Code documents these as `/servername:promptname` commands. The precise command and visibility depend on the client. Automatic selection depends on the client and model and still needs an end-to-end behavior test.
 
 The server supplies public guidance only. It does not retrieve your personal voice profile. If your client cannot access it, provide the relevant voice context or follow the onboarding guidance.
 

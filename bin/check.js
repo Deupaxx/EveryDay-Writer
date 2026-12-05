@@ -574,6 +574,65 @@ for (const rel of [...new Set(referenceScanFiles)]) {
   });
 }
 
+// --- Writing permission and standalone copy parity -------------------------
+
+function writingBoundary(text) {
+  const start = '<!-- EW-WRITING-BOUNDARY:START -->';
+  const end = '<!-- EW-WRITING-BOUNDARY:END -->';
+  const normalized = text.replace(/\r\n/g, '\n');
+  const first = normalized.indexOf(start);
+  const last = normalized.indexOf(end);
+  if (first < 0 || last <= first) return null;
+  if (normalized.indexOf(start, first + start.length) !== -1) return null;
+  if (normalized.indexOf(end, last + end.length) !== -1) return null;
+  return normalized.slice(first + start.length, last).trim();
+}
+
+const canonicalBoundary = writingBoundary(read('core/anti-ai-rules.md'));
+const requiredBoundaryClauses = [
+  '**Explicit request required.**',
+  '**Keep the scope.**',
+  '**Brief reminder before prose generation.**',
+  '**Supporting work remains available.**',
+  '**Applies everywhere.**',
+];
+if (!canonicalBoundary || requiredBoundaryClauses.some(clause => !canonicalBoundary.includes(clause))) {
+  errors.push('core/anti-ai-rules.md: writing-permission boundary is missing or incomplete.');
+}
+
+for (const rel of walkMarkdown('cowork').filter(rel => /\/ew-[^/]+\.md$/.test(rel))) {
+  const boundary = writingBoundary(read(rel));
+  if (!boundary || boundary !== canonicalBoundary) {
+    errors.push(rel + ': writing-permission boundary must match core/anti-ai-rules.md.');
+  }
+}
+
+for (const rel of files.filter(rel => rel !== 'SKILL.md')) {
+  const text = read(rel);
+  if (!/^## Writing boundary\r?$/m.test(text) || !text.includes('Section 0.3')) {
+    errors.push(rel + ': direct invocation must retain the Writing boundary and Section 0.3 reference.');
+  }
+}
+
+for (const rel of ['skills/audit/SKILL.md', 'cowork/ew-audit.md', 'cowork/ew-master.md']) {
+  const text = read(rel);
+  const critique = text.indexOf('Default: critique only');
+  const stop = text.indexOf('**Stop after the critique.**');
+  const rewrite = text.indexOf('Explicit rewrite mode');
+  if (critique < 0 || stop < critique || rewrite < stop) {
+    errors.push(rel + ': audit must stop after default critique before the explicit rewrite branch.');
+  }
+}
+
+for (const [rel, required] of [
+  ['SKILL.md', ['## WRITING PERMISSION', 'Section 0.3', 'Output-only formatting cannot bypass writing permission.']],
+  ['core/runtime-contract.md', ['## Writing permission', 'Section 0.3', 'Only run this drafting loop after the writing-permission check']],
+]) {
+  if (required.some(fragment => !read(rel).includes(fragment))) {
+    errors.push(rel + ': writing-permission routing or generation gate is missing.');
+  }
+}
+
 // --- Resource package boundary ---------------------------------------------
 
 const packageFiles = JSON.parse(read('package.json')).files || [];

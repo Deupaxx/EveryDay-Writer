@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { readTextLimit } from '../server.mjs';
+import { sharedWritingFiles, writingWorkflows } from '../writing-workflows.mjs';
 
 const entry = fileURLToPath(new URL('../stdio.mjs', import.meta.url));
 const guide = 'ew://guides/voice-profile-template';
@@ -66,10 +67,20 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     const invalidWorkflow = await client.callTool({ name: 'get_writing_workflow', arguments: { workflow: '../../private' } });
     assert.equal(invalidWorkflow.isError, true);
     const { prompts } = await client.listPrompts();
-    assert.deepEqual(prompts.map(prompt => prompt.name).sort(), ['substack-notes', 'tweets']);
+    assert.deepEqual(prompts.map(prompt => prompt.name).sort(), Object.keys(writingWorkflows).sort());
     const prompt = await client.getPrompt({ name: 'tweets' });
     const tweetsSource = await readFile(new URL('../../skills/tweets/SKILL.md', import.meta.url), 'utf8');
     assert.ok(prompt.messages[0].content.text.includes(tweetsSource));
+    for (const [name, definition] of Object.entries(writingWorkflows)) {
+      const result = await client.callTool({ name: 'get_writing_workflow', arguments: { workflow: name } });
+      assert.notEqual(result.isError, true, name);
+      for (const file of [...sharedWritingFiles, ...definition.files]) {
+        const content = await readFile(new URL('../../' + file, import.meta.url), 'utf8');
+        assert.ok(result.content[0].text.includes(content), name + ': ' + file);
+      }
+      const selectedPrompt = await client.getPrompt({ name });
+      assert.ok(selectedPrompt.messages[0].content.text.includes(result.content[0].text), name);
+    }
     await assert.rejects(client.readResource({ uri: 'ew://guides/private-profile' }));
   });
 }

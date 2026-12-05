@@ -40,6 +40,12 @@ Every `/ew` invocation in `SKILL.md` follows this sequence:
 
 Direct invocation (`/ew:linkedin`) bypasses step 4's routing but not steps 1–3 or the read order.
 
+## Authorship boundary
+
+`core/anti-ai-rules.md` Section 0.3 is the canonical writing-permission rule. Critique and assistance are the default; publication prose needs an explicit user request for its scope and a brief reminder before generation. The reminder is not a second approval request. Keep the marked boundary block identical in every `cowork/ew-*.md` standalone file. Direct specialist invocations must retain their Writing boundary section. Audit critique must stop before the conditional rewrite branch.
+
+`npm run check` validates these boundaries and copy parity. `npm run test:writing-boundary` exercises the validator against missing and drifted rules; the scenarios in `docs/writing-permission.md` define host-level behavior to test separately.
+
 ## Core Constraints (read before every write)
 
 | File | Purpose |
@@ -56,6 +62,7 @@ Key sections of `anti-ai-rules.md`:
 - **§0** — the operating contract (A-Player standard)
 - **§0.1** — precedence. Voice profile outranks style rules; a pasted sample outranks the profile. Nothing overrides §0 or §0.2.
 - **§0.2** — the fabrication rule. Never introduce a fact, name, number, date, quote, or source the writer did not supply. Use visible `[brackets]` to mark gaps.
+- **§0.3** — authorship and writing permission. Critique by default; publication prose requires an explicit request and a brief reminder outside the artifact.
 - **§1–5** — banned words, sentence patterns, tone patterns, structural patterns, formatting tells
 - **§6** — craft rules (King, Lamott, Brande)
 - **§7.1** — the two-pass loop. Never present a first draft.

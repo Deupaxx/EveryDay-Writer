@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node test/install.test.js",
     "check": "node bin/check.js",
+    "test:writing-boundary": "node bin/test-writing-boundary.js",
     "package:claude-skill": "node bin/package-claude-skill.js",
     "check:claude-skill": "node bin/package-claude-skill.js --check",
     "prepublishOnly": "npm test && npm run check && npm run check:claude-skill"

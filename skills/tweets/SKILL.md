@@ -22,6 +22,11 @@ metadata:
 
 This chain applies on direct invocation (`/ew:tweets`) exactly as it does on dispatch through `/ew`. Direct invocation skips routing, not constraints.
 
+
+## Writing boundary
+
+Apply the writing-permission rule in `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3 before doing this task. Default to assistance or critique. Draft or rewrite publication prose only within an explicit user request, with the brief reminder outside the deliverable. All drafting instructions below are conditional on that authorization; direct invocation is not permission. Requested outlines, profiles, and reference/world records remain supporting work.
+
 ---
 
 ## WHAT THIS SKILL IS FOR

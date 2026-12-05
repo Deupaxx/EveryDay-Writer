@@ -12,6 +12,10 @@ All files have YAML frontmatter so Claude.ai accepts them without errors.
 
 ---
 
+## WRITING PERMISSION
+
+Every standalone `ew-*.md` file carries the same authorship boundary: assistance and critique first, generated publication prose only on explicit request. The assistant gives one brief reminder outside the deliverable and proceeds without another approval question. Audits leave the source text untouched unless an in-place edit is explicitly requested.
+
 ## HOW TO USE
 
 ### Option A: Upload Everything (Recommended)
@@ -53,7 +57,7 @@ Upload `ew-master.md` plus any specific skill files you want. Each micro-skill f
 | `ew-scene-structure.md` | Fiction scenes and prose passages |
 | `ew-script-writing.md` | Screenplays and scripts |
 | `ew-world-builder.md` | Layered world questioner and world bible generator |
-| `ew-audit.md` | Before/after rewrite with failure analysis |
+| `ew-audit.md` | Editorial critique; rewrite or before/after only on explicit request |
 | `ew-outline.md` | Idea-to-outline engine for any format |
 | `ew-failure-library.md` | Real AI writing failure patterns with dissection |
 | `ew-voice.md` | Multi-voice management — switch voices, add a ghostwriting client, recalibrate |
