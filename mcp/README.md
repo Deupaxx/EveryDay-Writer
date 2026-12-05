@@ -1,5 +1,13 @@
 # Everyday Writer local MCP preview
 
+## Experimental local workspace reading
+
+Set `EW_WORKSPACE_READ` to the absolute path of a directory before starting the local stdio server to grant read-only access to its non-hidden Markdown files. Leave it unset to keep the original public-guidance-only server. Select the narrowest folder needed. A path supplied through a tool call cannot grant access. Retrieved content is sent to the AI client and may enter its model provider's context.
+
+The optional `read_workspace_note` tool accepts a relative path and a character offset, returning at most 6,000 characters and a continuation offset. `search_workspace_notes` returns up to 20 literal matches, reports when it stops at its traversal or result limit, and counts oversized files it skipped. Files larger than 100,000 bytes are rejected for direct reads. This search does not rank results.
+
+This is an experimental preview. Path checks reject redirects, but they have not been proven safe against another process replacing a directory at the same instant as a read. Use a disposable test folder until concurrent path replacement has been addressed. No MCP file creation or editing is available yet.
+
 Ask the preview “Count the words and characters in this paragraph” or “Show me the blank voice profile worksheet.” The worksheet is also available in the client's MCP resource browser as **Blank writer voice profile**. It is the empty template shipped with Everyday Writer. Your completed profile stays in your writing environment.
 
 For illustration planning, ask “Use Everyday Writer's illustration guidance to suggest visual metaphors for this essay.” The client can use the returned Write Path Illustrator guidance to prepare a shot list or image prompt. The MCP does not call an image generator. Image generation, where available, is handled by the user's AI client and its own terms.

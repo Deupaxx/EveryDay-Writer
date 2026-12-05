@@ -1,0 +1,94 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const maxBytes = 100_000;
+const maxFiles = 1000;
+
+// The grant is supplied by the person starting the local server, never by an MCP call.
+export function openWorkspace(grant) {
+  if (!grant) return null;
+  if (!path.isAbsolute(grant)) throw new Error('EW_WORKSPACE_READ must be an absolute directory path.');
+  const root = path.resolve(grant);
+
+  function inspect(target, directory) {
+    const info = fs.lstatSync(target);
+    if (info.isSymbolicLink() || (directory ? !info.isDirectory() : !info.isFile())) {
+      throw new Error('Workspace path is redirected or has an unexpected type.');
+    }
+    const real = fs.realpathSync(target);
+    const equal = process.platform === 'win32'
+      ? real.toLowerCase() === target.toLowerCase()
+      : real === target;
+    if (!equal) throw new Error('Workspace path is redirected.');
+    return info;
+  }
+  inspect(root, true);
+
+  function resolve(id) {
+    if (typeof id !== 'string' || !id || path.isAbsolute(id) || id.includes('\\')) {
+      throw new Error('Use a workspace-relative Markdown path with forward slashes.');
+    }
+    const parts = id.split('/');
+    if (parts.some(part => !part || part === '.' || part === '..' || part.startsWith('.')) ||
+        !parts.at(-1).toLowerCase().endsWith('.md')) {
+      throw new Error('Use a workspace-relative Markdown path without hidden or parent components.');
+    }
+    let current = root;
+    inspect(root, true);
+    for (let i = 0; i < parts.length; i++) {
+      current = path.join(current, parts[i]);
+      inspect(current, i < parts.length - 1);
+    }
+    return current;
+  }
+
+  function read(id) {
+    const target = resolve(id);
+    const handle = fs.openSync(target, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+    try {
+      const stat = fs.fstatSync(handle);
+      if (!stat.isFile() || stat.size > maxBytes) throw new Error('The Markdown file is too large or is not a regular file.');
+      const data = Buffer.alloc(maxBytes + 1);
+      const count = fs.readSync(handle, data, 0, data.length, 0);
+      if (count > maxBytes) throw new Error('The Markdown file is too large.');
+      return data.subarray(0, count).toString('utf8');
+    } finally {
+      fs.closeSync(handle);
+    }
+  }
+
+  function search(query) {
+    const matches = [];
+    const pending = [{ dir: root, prefix: '' }];
+    let visited = 0;
+    let truncated = false;
+    let skippedOversized = 0;
+    while (pending.length) {
+      const { dir, prefix } = pending.pop();
+      inspect(dir, true);
+      const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+      for (const entry of entries) {
+        if (entry.name.startsWith('.')) continue;
+        if (++visited > maxFiles) { truncated = true; break; }
+        const id = prefix ? prefix + '/' + entry.name : entry.name;
+        if (entry.isSymbolicLink()) continue;
+        if (entry.isDirectory()) pending.push({ dir: path.join(dir, entry.name), prefix: id });
+        else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+          try {
+            const content = read(id);
+            const index = content.toLowerCase().indexOf(query.toLowerCase());
+            if (index >= 0) matches.push({ id, excerpt: content.slice(Math.max(0, index - 100), index + query.length + 100) });
+          } catch (error) {
+            if (!/too large/.test(error.message)) throw error;
+            skippedOversized++;
+          }
+        }
+        if (matches.length >= 20) { truncated = true; break; }
+      }
+      if (truncated) break;
+    }
+    return { matches, truncated, skippedOversized };
+  }
+
+  return { read, search };
+}

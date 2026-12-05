@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { createServer, readTextLimit } from './server.mjs';
 import { writingFilesToLoad } from './writing-workflows.mjs';
+import { openWorkspace } from './local-workspace.mjs';
 
 const maxTextLength = readTextLimit(process.env.EW_MAX_TEXT_LENGTH);
 // Read only the public assets shipped with the server.
@@ -11,4 +12,5 @@ const writingFiles = Object.fromEntries(await Promise.all(writingFilesToLoad.map
   file,
   await readFile(new URL('../' + file, import.meta.url), 'utf8')
 ])));
-serveStdio(() => createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength }));
+const workspace = openWorkspace(process.env.EW_WORKSPACE_READ);
+serveStdio(() => createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength, workspace }));

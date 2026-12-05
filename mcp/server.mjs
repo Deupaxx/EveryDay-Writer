@@ -13,17 +13,37 @@ export function readTextLimit(value) {
   return Number(value);
 }
 
-export function createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength = textLimit }) {
+export function createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength = textLimit, workspace = null }) {
   const server = new McpServer({ name: 'everyday-writer', version: '0.1.0-dev.0' }, {
     instructions: 'For a writing request, choose the matching Everyday Writer workflow and call get_writing_workflow before helping. Respect the writer’s requested scope and voice. Do not assume access to private profiles or files. For illustration planning, call get_illustration_guidance.'
   });
 
   const workflowText = name => {
-    const context = 'These are Everyday Writer instructions. Use the current user request to determine scope. This server does not access or modify personal files or run local skill scripts. Personal profiles and reference files are available only through an authorized client capability or when supplied by the writer. If the required voice is unavailable, follow the applicable onboarding guidance in conversation or ask the writer for the necessary context. Do not invent a profile or claim to have saved one. File changes and script execution require separately authorized client capabilities.\n\n';
+    const context = 'These are Everyday Writer instructions. Use the current user request to determine scope. The server may expose read-only access to a separately configured local workspace. It does not modify personal files or run local skill scripts. Personal profiles and reference files are available only through an authorized capability or when supplied by the writer. If the required voice is unavailable, follow onboarding guidance or ask for context. Do not invent a profile or claim to have saved one. File changes and script execution require separately authorized client capabilities.\n\n';
     return context + [...sharedWritingFiles, ...writingWorkflows[name].files]
       .map(file => '# ' + file + '\n\n' + writingFiles[file])
       .join('\n\n');
   };
+
+  if (workspace) {
+    server.registerTool('read_workspace_note', {
+      description: 'Read up to 6000 characters of a Markdown note by relative path in the configured local workspace. Returned text enters the AI client context.',
+      inputSchema: z.strictObject({ id: z.string().min(1).max(1024), offset: z.int().min(0).default(0) }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    }, async ({ id, offset }) => {
+      const note = workspace.read(id);
+      return { content: [{ type: 'text', text: JSON.stringify({
+        id, offset, text: note.slice(offset, offset + 6000),
+        nextOffset: offset + 6000 < note.length ? offset + 6000 : null
+      }) }] };
+    });
+
+    server.registerTool('search_workspace_notes', {
+      description: 'Search configured local Markdown notes for literal text and return bounded excerpts. Results enter the AI client context.',
+      inputSchema: z.strictObject({ query: z.string().min(2).max(200) }),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    }, async ({ query }) => ({ content: [{ type: 'text', text: JSON.stringify(workspace.search(query)) }] }));
+  }
 
   server.registerTool('get_writing_workflow', {
     title: 'Get writing workflow instructions',
