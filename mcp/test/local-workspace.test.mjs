@@ -40,8 +40,13 @@ test('opt-in workspace reads and searches stay within the configured folder', { 
   assert.equal(lastPage.nextOffset, null);
   const search = JSON.parse((await call('search_workspace_notes', { query: 'lantern' })).content[0].text);
   assert.equal(search.matches[0].id, 'Drafts/Chapter One.md');
-  for (const id of ['../private.md', 'link.md', 'large.md', '.obsidian/config.md', path.join(parent, 'private.md')]) {
+  for (const id of ['../private.md', 'link.md', 'large.md', '.obsidian/config.md', 'Drafts /Chapter One.md', 'file.md:secret.md', path.join(parent, 'private.md')]) {
     assert.equal((await call('read_workspace_note', { id })).isError, true, id);
   }
   assert.equal(fs.readFileSync(path.join(parent, 'private.md'), 'utf8'), 'PRIVATE SECRET');
+  fs.renameSync(root, path.join(parent, 'original'));
+  fs.mkdirSync(root);
+  fs.writeFileSync(path.join(root, 'replacement.md'), 'Unexpected replacement');
+  assert.equal((await call('read_workspace_note', { id: 'replacement.md' })).isError, true);
+  assert.equal((await call('search_workspace_notes', { query: 'replacement' })).isError, true);
 });

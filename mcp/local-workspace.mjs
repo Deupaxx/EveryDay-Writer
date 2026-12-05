@@ -22,19 +22,27 @@ export function openWorkspace(grant) {
     if (!equal) throw new Error('Workspace path is redirected.');
     return info;
   }
-  inspect(root, true);
+  const rootIdentity = inspect(root, true);
+
+  function inspectRoot() {
+    const current = inspect(root, true);
+    if (current.dev !== rootIdentity.dev || current.ino !== rootIdentity.ino) {
+      throw new Error('The configured workspace directory changed. Restart the server after checking it.');
+    }
+  }
 
   function resolve(id) {
     if (typeof id !== 'string' || !id || path.isAbsolute(id) || id.includes('\\')) {
       throw new Error('Use a workspace-relative Markdown path with forward slashes.');
     }
     const parts = id.split('/');
-    if (parts.some(part => !part || part === '.' || part === '..' || part.startsWith('.')) ||
+    if (parts.some(part => !part || part === '.' || part === '..' || part.startsWith('.') ||
+        /[<>:"|?*\x00-\x1f]/.test(part) || /[ .]$/.test(part)) ||
         !parts.at(-1).toLowerCase().endsWith('.md')) {
       throw new Error('Use a workspace-relative Markdown path without hidden or parent components.');
     }
     let current = root;
-    inspect(root, true);
+    inspectRoot();
     for (let i = 0; i < parts.length; i++) {
       current = path.join(current, parts[i]);
       inspect(current, i < parts.length - 1);
@@ -44,10 +52,14 @@ export function openWorkspace(grant) {
 
   function read(id) {
     const target = resolve(id);
+    const expected = inspect(target, false);
     const handle = fs.openSync(target, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
     try {
       const stat = fs.fstatSync(handle);
       if (!stat.isFile() || stat.size > maxBytes) throw new Error('The Markdown file is too large or is not a regular file.');
+      if (stat.dev !== expected.dev || stat.ino !== expected.ino) throw new Error('The workspace file changed during access.');
+      const verified = inspect(resolve(id), false);
+      if (stat.dev !== verified.dev || stat.ino !== verified.ino) throw new Error('The workspace file changed during access.');
       const data = Buffer.alloc(maxBytes + 1);
       const count = fs.readSync(handle, data, 0, data.length, 0);
       if (count > maxBytes) throw new Error('The Markdown file is too large.');
@@ -64,6 +76,7 @@ export function openWorkspace(grant) {
     let truncated = false;
     let skippedOversized = 0;
     while (pending.length) {
+      inspectRoot();
       const { dir, prefix } = pending.pop();
       inspect(dir, true);
       const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
