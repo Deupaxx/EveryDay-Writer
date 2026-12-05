@@ -35,9 +35,15 @@ Every `/ew` invocation in `SKILL.md` follows this sequence:
 1. **Profile Check** — look for `Completed: Yes` in `core/voice-profile.md`. If absent, trigger onboarding.
 2. **Onboarding** — route through `onboarding/ONBOARDING.md` → either `claude-code-mode.md` (7-step, file-based) or `claude-ai-cowork-mode.md` (memory-based).
 3. **References Check** — scan the active voice's references folder, as resolved by `core/voice-profile.md`. These override sub-skill defaults.
-4. **Dispatch** — route to the sub-skill. Every sub-skill reads in this order: `core/runtime-contract.md` → `core/anti-ai-rules.md` → `core/ai_slop_commandments.md` → `core/voice-profile.md` → active voice reference files → sub-skill file → write.
+4. **Dispatch** — route to the sub-skill. Every sub-skill reads in this order: `core/runtime-contract.md` → `core/anti-ai-rules.md` → `core/ai_slop_commandments.md` → `core/voice-profile.md` → active voice reference files → sub-skill file → writing-permission check → requested assistance or authorized prose.
 
 Direct invocation (`/ew:linkedin`) bypasses step 4's routing but not steps 1–3 or the read order.
+
+## Authorship boundary
+
+`core/anti-ai-rules.md` Section 0.3 is the canonical writing-permission rule. Critique and assistance are the default; publication prose needs an explicit user request for its scope and a brief reminder before generation. The reminder is not a second approval request. Keep the marked boundary block identical in every `cowork/ew-*.md` standalone file. Direct specialist invocations must retain their Writing boundary section. Audit critique must stop before the conditional rewrite branch.
+
+`npm run check` validates these boundaries and copy parity. `npm run test:writing-boundary` exercises the validator against missing and drifted rules; the scenarios in `docs/writing-permission.md` define host-level behavior to test separately.
 
 ## Core Constraints (read before every write)
 
@@ -54,6 +60,7 @@ Key sections of `anti-ai-rules.md`:
 - **§0** — the operating contract (A-Player standard)
 - **§0.1** — precedence. Voice profile outranks style rules; a pasted sample outranks the profile. Nothing overrides §0 or §0.2.
 - **§0.2** — the fabrication rule. Never introduce a fact, name, number, date, quote, or source the writer did not supply. Use visible `[brackets]` to mark gaps.
+- **§0.3** — authorship and writing permission. Critique by default; publication prose requires an explicit request and a brief reminder outside the artifact.
 - **§1–5** — banned words, sentence patterns, tone patterns, structural patterns, formatting tells
 - **§6** — craft rules (King, Lamott, Brande)
 - **§7.1** — the two-pass loop. Never present a first draft.
@@ -78,7 +85,7 @@ skills/
   scene-structure/SKILL.md       # Scene construction
   script-writing/SKILL.md        # Screenplays
   world-builder/SKILL.md         # Multi-file world-building subsystem
-  audit/SKILL.md                 # Before/after rewrite comparison
+  audit/SKILL.md                 # Critique first; rewrite only on explicit request
   outline/SKILL.md               # Idea-to-outline engine
   failure-library/SKILL.md       # Annotated AI-slop failure patterns
   voice/SKILL.md                 # Voice management: list, switch, new, import, edit, delete
@@ -86,7 +93,7 @@ skills/
 
 ## Developing Skills
 
-- Skills are markdown instruction files, not code. No build, no tests, no linting. `npm run check` is the only validation.
+- Skills are Markdown instruction files. `npm run check` validates their structure and shared rules; `npm run test:writing-boundary` checks regression detection. These static checks do not prove host compliance.
 - Every skill must open with YAML frontmatter, then an H1, then its dependency chain block naming `runtime-contract.md` and the three full core files. This is non-negotiable — direct invocation bypasses the dispatcher, so a skill that omits a core file simply never reads it.
 - The root `references/` folder is deprecated and must not be scanned. User reference files live per voice at `~/.everyday-writer/voices/<slug>/references/`, resolved by `core/voice-profile.md`; only `references/DROP-MD-FILES-HERE.md` belongs in the root folder by default.
 - `resources/` holds background reference material (writing commandments, rules rundowns), not part of the dispatch system.

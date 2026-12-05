@@ -1,0 +1,40 @@
+# Everyday Writer local MCP preview
+
+Ask the preview “Count the words and characters in this paragraph” or “Show me the blank voice profile worksheet.” The worksheet is also available in the client's MCP resource browser as **Blank writer voice profile**. It is the empty template shipped with Everyday Writer. Your completed profile stays in your writing environment.
+
+For illustration planning, ask “Use Everyday Writer's illustration guidance to suggest visual metaphors for this essay.” The client can use the returned Write Path Illustrator guidance to prepare a shot list or image prompt. The MCP does not call an image generator. Image generation, where available, is handled by the user's AI client and its own terms.
+
+For writing, ask naturally for help with a newsletter, Substack Note, X post, LinkedIn article, outline, script, fiction, website or sales copy, voice profile, world-building, or writing audit. The server describes when the client should retrieve the matching Everyday Writer workflow and its core rules.
+
+Clients that display MCP prompts can also show shortcuts such as `substack-notes`, `tweets`, `outline`, and `newsletter-creative`. Claude Code documents these as `/servername:promptname` commands. The precise command and visibility depend on the client. Automatic selection depends on the client and model and still needs an end-to-end behavior test.
+
+The server supplies public guidance only. It does not retrieve your personal voice profile. If your client cannot access it, provide the relevant voice context or follow the onboarding guidance.
+
+The server runs on your computer and requires no account or API key. Your AI application sets its own subscription, usage and data-handling terms. Use the existing [skill installation guide](../docs/distribution.md) for the full writing workflows. Obsidian access, Notes research and a hosted URL are later phases.
+
+## Set up from this checkout
+
+This developer preview needs Node.js 20 or newer and the complete Everyday Writer checkout. From the repository root, install the locked dependencies and check the connection:
+
+```sh
+npm ci --prefix mcp --ignore-scripts
+npm test --prefix mcp
+```
+
+In a client that can launch a local MCP server, select **stdio**. Set the command to the full path to your Node executable. Add **one argument**, the absolute path to `mcp/stdio.mjs` in this checkout. A path containing spaces is still one argument. In Codex CLI you can register it from the repository root with:
+
+```powershell
+codex mcp add everyday-writer -- node (Resolve-Path .\mcp\stdio.mjs).Path
+```
+
+Restart the client or reload its MCP connections and look for `document_statistics`. Try it with “A quiet morning.” The expected result is three words and 16 characters, including spaces and the period. The template has the fixed URI `ew://guides/voice-profile-template`. Resource presentation varies by client.
+
+## Limits and troubleshooting
+
+- The tool counts the exact text supplied, including Markdown punctuation, frontmatter and line endings. Words follow English-locale word segmentation. Characters are Unicode code points. Spaces and line endings count. These are source-text counts for comparing drafts.
+- Inputs default to a limit of 50,000 UTF-16 code units. To lower it, set `EW_MAX_TEXT_LENGTH` in the client's server environment to an integer from 1 to 50000. Invalid settings stop startup. Split long manuscripts into sections before counting.
+- If the client reports a startup error, check `node --version`, repeat the dependency install above, and confirm that the checkout still contains `core/voice-profile-template.md`. If a desktop client cannot locate Node, enter its absolute executable path.
+- Launch Node directly through the client. Starting the script in a terminal waits for protocol input. The server prints no startup banner, stores no submitted text and makes no network requests.
+- To remove this preview from Codex, run `codex mcp remove everyday-writer`. Other clients can remove the connection from their MCP settings.
+
+See the [development record](../docs/development-2.0.md) for sources, observed host behavior, integration decisions and release gates.

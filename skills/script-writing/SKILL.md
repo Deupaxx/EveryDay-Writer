@@ -26,6 +26,11 @@ Also read `skills/scene-structure/SKILL.md`. The scene mechanics apply here, fil
 
 For serious script work, also read `skills/script-writing/craft-reference.md`. It contains the mode selector and advanced craft diagnostics for feature screenplays, TV, shorts, YouTube long-form, short-form social video, video essays, and documentaries.
 
+
+## Writing boundary
+
+Apply the writing-permission rule in `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3 before doing this task. Default to assistance or critique. Draft or rewrite publication prose only within an explicit user request, with the brief reminder outside the deliverable. All drafting instructions below are conditional on that authorization; direct invocation is not permission. Requested outlines, profiles, and reference/world records remain supporting work.
+
 ---
 
 ## WHAT THIS SKILL IS FOR

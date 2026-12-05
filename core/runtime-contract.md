@@ -13,6 +13,10 @@ This is the short operating contract every EW skill reads before doing work. It 
 
 Do not scan the plugin-level `references/` folder. It is deprecated and kept only as a redirect note for upgraders.
 
+## Writing permission
+
+Apply `core/anti-ai-rules.md` Section 0.3 before choosing the output. Default to critique and assistance. Publication prose requires an explicit user request for that scope, plus a brief reminder before generation; existing authorization does not require another approval. This applies to direct, file, and embedded use. Requested outlines, profiles, and reference/world records remain supporting work. Later drafting instructions are conditional on this permission.
+
 ## Precedence
 
 When constraints conflict, resolve them in this order. Higher number wins.
@@ -22,7 +26,7 @@ When constraints conflict, resolve them in this order. Higher number wins.
 3. The resolved voice profile.
 4. A writing sample the user supplies in the current session.
 
-Nothing overrides the operating standard or fabrication rule.
+Style precedence does not override the operating standard, fabrication rule, or writing-permission boundary.
 
 ## Fabrication rule
 
@@ -34,7 +38,7 @@ Fiction may invent story details. Rewriting, audit, nonfiction, and copy may not
 
 ## Two-pass loop
 
-Never present a first draft.
+Only run this drafting loop after the writing-permission check authorizes prose generation. In critique mode, review the feedback without creating replacement prose. Never present an unchecked generated draft.
 
 1. Draft without self-commentary.
 2. Re-read cold and privately answer the three questions in `core/anti-ai-rules.md` Section 7.1.
@@ -47,7 +51,9 @@ Present only the final unless the user asks for the audit trail.
 
 Before output, confirm:
 
-- The opening does real work.
+- The output stays within the requested scope; no unrequested prose generation or file edits.
+- If generating prose, the brief reminder was delivered outside the artifact.
+- The opening does real work when producing a publication draft.
 - No unsupported facts were added.
 - The voice profile and current-session samples were respected.
 - AI tells were removed in clusters, not over-corrected one by one.

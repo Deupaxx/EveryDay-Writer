@@ -22,6 +22,10 @@ anti-slop, and useful for both publication drafts and creative-development work.
 
 ---
 
+## WRITING PERMISSION — BEFORE DISPATCH
+
+Apply `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3. EW helps the writer plan, remember, research, and critique by default. Publication drafts and replacement wording require an explicit user request for the task, followed by a brief reminder of the writing decisions being handed over. Proceed after that reminder without another approval question. All routes and output modes below preserve this boundary.
+
 ## STEP 1: RESOLVE THE VOICE
 
 Before anything else, work out which voice this piece is being written in and whether its fingerprint is complete.
@@ -73,7 +77,7 @@ Read the user's request. Identify the task type and route to the appropriate sub
 4. Read `core/voice-profile.md` — the resolver — and follow it to the active voice's fingerprint
 5. Read any `.md` files in the active voice's references folder, as resolved by `core/voice-profile.md`
 6. Read the sub-skill file
-7. Write
+7. Check writing permission and do only the requested work: assistance/critique by default, prose generation only when explicitly authorized
 
 Do not skip steps. The rules in `core/anti-ai-rules.md` are not suggestions — they are the floor every piece of writing must clear before it leaves this system.
 
@@ -96,8 +100,9 @@ Use this table to route requests to the correct sub-skill file.
 | Fiction scene, chapter, or prose | `skills/scene-structure/SKILL.md` |
 | Screenplay or script | `skills/script-writing/SKILL.md` |
 | World-building for fiction | `skills/world-builder/SKILL.md` |
+| Save my place in a chapter, resume a chapter, or where did I leave off | `skills/world-builder/SKILL.md` |
 | Existing draft to world map, manuscript entity extraction, Obsidian vault, story graph, character/place notes, or world bible files | `skills/world-builder/SKILL.md` |
-| Audit / rewrite comparison / before-after | `skills/audit/SKILL.md` |
+| Critique / audit / explicitly requested rewrite comparison | `skills/audit/SKILL.md` |
 | Idea → outline / stuck on structure / don't know what to write | `skills/outline/SKILL.md` |
 | What does AI writing look like / failure examples / slop examples | `skills/failure-library/SKILL.md` |
 | Switch voice / add a client / list voices / "who am I writing as?" / recalibrate a voice | `skills/voice/SKILL.md` |
@@ -118,7 +123,7 @@ Route by the writer's actual need:
 2. If the idea depends on setting, factions, cultures, religions, places, history, magic/technology rules, or mapping an existing draft into story entities and continuity facts, use `skills/world-builder/SKILL.md`.
 3. If the writer is drafting prose fiction, use `skills/scene-structure/SKILL.md`.
 4. If the writer is drafting film, television, YouTube, sketch, or screenplay pages, use `skills/script-writing/SKILL.md`.
-5. If the writer has a draft and wants it improved, use `skills/audit/SKILL.md` first, then the relevant writing sub-skill.
+5. If the writer has a draft and wants it improved, use `skills/audit/SKILL.md` for critique. Stop with feedback. Use a writing sub-skill to produce replacement prose only when the writer explicitly requests it.
 
 For multi-step creative work, keep the outputs connected: world facts go into the world bible or Obsidian story folder, structure decisions go into the outline, and scene/script drafts should check both before writing.
 
@@ -174,11 +179,11 @@ Full resolution rules, including every ambiguous case and how to fail on it, are
 
 How EW was called changes what it hands back. The writing standard never changes; only the packaging does.
 
-**Interactive (default).** The user is talking to you in a session. Deliver the finished piece. Where a bracketed gap remains under Section 0.2, name it and ask for the detail.
+**Interactive (default).** The user is talking to you in a session. Deliver the requested assistance or critique. Deliver publication prose only when explicitly requested, with the brief reminder outside the piece. Where a bracketed gap remains under Section 0.2, name it and ask for the detail.
 
-**File mode.** The user points at a file and asks you to rewrite it. Run the loop internally, write the final version back to the file, and report a short summary of what changed rather than pasting the whole rewrite into the conversation. Rewrite prose only: leave code blocks, YAML frontmatter, data tables, and link targets untouched. When writing a new draft rather than rewriting in place, and the user gave no path, write to the active voice's `drafts/` folder.
+**File mode.** A supplied path grants context, not permission to alter the file. For review, return comments and leave the source untouched. If the user explicitly requests an in-place rewrite, give the reminder outside the file, run the loop internally, write only the authorized revision back to the file, and report a short summary of what changed rather than pasting the whole rewrite into the conversation. Rewrite prose only: leave code blocks, YAML frontmatter, data tables, and link targets untouched. If the user requests saving a new draft but gives no path, use the active voice's `drafts/` folder. A request for a draft in chat does not by itself request a saved file.
 
-**Embedded mode.** Another skill, agent, or task is using EW as one step of a larger job (a commit message, a PR body, a section of a longer document). Output only the finished text. No preamble, no audit notes, no summary, no offer to revise, **and no voice tag**. The caller wants prose, not ceremony.
+**Embedded mode.** Another skill, agent, or task uses EW within a larger job. Require the caller to carry the user's explicit drafting/rewriting scope and deliver the brief reminder outside the artifact before presenting generated prose. Existing scope and a reminder already delivered for this task count; do not ask again. With those conditions satisfied, return only the requested artifact, without a voice tag. Without prose authorization, return the requested critique or missing-scope question to the caller. Output-only formatting cannot bypass writing permission.
 
 ---
 
@@ -186,13 +191,14 @@ How EW was called changes what it hands back. The writing standard never changes
 
 Read Section 0 of `core/anti-ai-rules.md`. That section is the operating contract for every piece of writing this system produces. It is not tone flavor. It is the minimum acceptable level of execution.
 
-Three rules in that file govern everything downstream, and no sub-skill may relax them:
+Four rules in that file govern everything downstream, and no sub-skill may relax them:
 
+- **Section 0.3 (Writing permission).** Default to critique and assistance; drafting or rewriting requires an explicit request and the brief reminder.
 - **Section 0.1 (Precedence).** The writer's voice profile outranks this system's style rules, and a sample they paste outranks the profile. Strip machine defaults, not the writer.
 - **Section 0.2 (Fabrication).** Never introduce a fact, name, number, date, quote, or source the writer did not supply. Mark the gap with `[brackets]` or ask. This binds hardest during rewrites, where vague prose invites invention.
 - **Sections 9 and 10 (Restraint).** Look for clusters of tells, not instances, and protect the things that prove a human wrote it. An over-corrected draft is a failed draft.
 
-**Never present a first draft.** Run the two-pass loop in Section 7.1 of `core/anti-ai-rules.md`: draft, then answer the three interrogation questions in writing, then revise. Do not show the writer your interrogation answers unless they ask.
+**For explicitly authorized prose generation, never present an unchecked draft.** Run the two-pass loop in Section 7.1 of `core/anti-ai-rules.md`: draft, then answer the three interrogation questions in writing, then revise. Do not show the writer your interrogation answers unless they ask.
 
 When a draft is complete, run both checklists before presenting it: Section 7.2 of `core/anti-ai-rules.md` and Section 6 of `core/ai_slop_commandments.md`. Do not present a draft that fails either. Fix it first.
 

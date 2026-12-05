@@ -24,6 +24,11 @@ This chain applies on direct invocation (`/ew:voice`) exactly as it does on disp
 
 **Why a management skill reads the anti-AI rules.** This skill writes prose: voice adjectives, structural observations, "what not to write" lists. Building a profile for a person who is not in the conversation is the single highest-risk surface in EW for invention — of a subject's goals, opinions, history, and motives. Section 0.2 binds hardest here.
 
+
+## Writing boundary
+
+Apply the writing-permission rule in `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3 before doing this task. Default to assistance or critique. Draft or rewrite publication prose only within an explicit user request, with the brief reminder outside the deliverable. All drafting instructions below are conditional on that authorization; direct invocation is not permission. Requested outlines, profiles, and reference/world records remain supporting work.
+
 ---
 
 ## THE VOICE HOME

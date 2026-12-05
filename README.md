@@ -11,16 +11,24 @@ Hold as many voices as you need — your own, plus a separate profile for every 
 
 ---
 
+## You make the art
+
+**Let AI do the dishes. You make the art.** EW defaults to planning, questions, research assistance, and editorial critique. An audit returns problems, passage references, and revision questions while you keep writing.
+
+Ask explicitly when you want generated wording: "rewrite this paragraph," "draft three subject lines," or "copyedit this passage." EW gives one brief reminder about the wording or creative choices you are handing over, then does the requested work without asking for the same permission again. "Improve this" or a skill command alone does not authorize a rewrite. Outlines, voice profiles, reference notes, and world maps remain available as supporting work. Reviewing a file leaves it untouched; ask explicitly for in-place edits.
+
+These are instructions for the AI host, not a technical guarantee of model compliance.
+
 ## Creative writing and storytelling
 
 Everyday Writer is also a **Claude creative writing skill**, **Claude script writing skill**, and **Claude storytelling skill** for people who want more than a prompt that says "write better." It gives Claude Code, Codex, or Claude.ai Cowork a full fiction workflow:
 
 - **Storytelling:** turn a premise into an outline, pressure-test the conflict, and keep the character want/need visible
-- **Creative writing:** draft fiction scenes and chapters with scene mechanics, point of view discipline, sensory grounding, and subtext
-- **Creative newsletters:** write internet essays like silent scripts, with hooks, scene pressure, rehooks, spoken cadence, and payoff
-- **Script writing:** write screenplay, TV, short film, YouTube, documentary, video essay, sketch, and short-form scripts with format rules, filmable action, hooks, dialogue, pacing, and viewer retention
+- **Creative writing:** plan and critique fiction scenes and chapters; draft them only on explicit request, with scene mechanics, point of view discipline, sensory grounding, and subtext
+- **Creative newsletters:** plan and critique internet essays; draft only on explicit request, with hooks, scene pressure, rehooks, spoken cadence, and payoff
+- **Script writing:** plan and critique screenplay, TV, short film, YouTube, documentary, video essay, sketch, and short-form scripts; write them only on explicit request, with format rules, filmable action, hooks, dialogue, pacing, and viewer retention
 - **World-building:** build a world bible, reverse-map existing drafts into characters and world facts, then capture new towns, factions, religions, rules, and lore into Obsidian-ready Markdown notes
-- **Revision:** audit a draft against the voice profile and anti-AI writing rules before showing the final version
+- **Revision:** return an editorial critique against the voice profile and anti-AI rules; supply replacement prose only when explicitly requested
 
 Searchers looking for a "creative writing skills Claude" setup usually want one of three things: a repeatable storytelling process, a script-writing skill with real screenplay constraints, or a worldbuilding memory that does not lose niche lore. EW now routes those requests directly instead of treating creative writing as one generic writing mode.
 
@@ -205,7 +213,7 @@ Voice: client-acme
 | `/ew:scene-structure` | Fiction scenes, chapters, prose |
 | `/ew:script-writing` | Screenplays, TV, YouTube, documentary, video essay, sketch, and short-form scripts |
 | `/ew:world-builder` | World bible questioner, draft cartography, generator, and Obsidian graph notes |
-| `/ew:audit` | Before/after rewrite with failure analysis |
+| `/ew:audit` | Editorial critique; rewrite or before/after only on explicit request |
 | `/ew:voice` | List, switch, add, import, recalibrate, or delete voices |
 | `/ew:failure-library` | Annotated AI-slop failure patterns |
 
@@ -221,9 +229,9 @@ For broad creative writing requests, EW routes across the fiction tools instead 
 
 1. `outline` shapes the premise and story structure.
 2. `world-builder` captures setting, factions, places, rules, religions, cultures, lore, and existing draft evidence.
-3. `scene-structure` writes prose fiction scenes and chapters.
-4. `script-writing` writes screenplays, TV scripts, YouTube scripts, video essays, documentaries, sketches, and short-form video.
-5. `audit` revises existing drafts before final output.
+3. `scene-structure` helps plan and critique prose fiction; it writes scenes and chapters only on explicit request.
+4. `script-writing` helps plan and critique scripts across formats; it writes script pages only on explicit request.
+5. `audit` critiques existing drafts; the writer revises unless they explicitly request replacement prose.
 
 ---
 
@@ -234,8 +242,8 @@ Every invocation runs the same sequence:
 1. **Voice resolution.** `core/voice-profile.md` is a resolver, not a profile — it points at the active voice under `~/.everyday-writer/`. If no voices exist, onboarding runs first. If resolution is ambiguous, EW stops and asks rather than guessing.
 2. **Onboarding** (first run, and whenever you add a voice). Seven steps, about five minutes. You paste samples, answer questions about goals and platforms, do one freewrite, and confirm five voice adjectives. The result is written to `~/.everyday-writer/voices/<name>/voice-profile.md`.
 3. **References check.** Any `.md` file you drop in that voice's `references/` folder is read and takes precedence over sub-skill defaults.
-4. **Dispatch.** The sub-skill reads `core/runtime-contract.md`, then `core/anti-ai-rules.md`, then `core/ai_slop_commandments.md`, then the resolved voice profile, then active voice reference files, then its own instructions, and only then writes.
-5. **Two-pass loop.** No first draft is ever presented. The draft gets interrogated against three questions, revised, and run through two checklists before you see it.
+4. **Dispatch.** The sub-skill reads `core/runtime-contract.md`, then `core/anti-ai-rules.md`, then `core/ai_slop_commandments.md`, then the resolved voice profile, then active voice reference files, then its own instructions. It checks the user's requested scope and returns assistance or critique unless prose generation is explicitly authorized.
+5. **Two-pass loop.** For explicitly requested prose generation, no unchecked draft is presented. The draft gets interrogated against three questions, revised, and run through two checklists before you see it.
 
 ### Obsidian story folders
 

@@ -24,6 +24,11 @@ metadata:
 
 This sub-system serves the fiction skills. It does not write prose directly. It builds the scaffold the prose will hang on.
 
+
+## Writing boundary
+
+Apply the writing-permission rule in `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3 before doing this task. Default to assistance or critique. Draft or rewrite publication prose only within an explicit user request, with the brief reminder outside the deliverable. All drafting instructions below are conditional on that authorization; direct invocation is not permission. Requested outlines, profiles, and reference/world records remain supporting work.
+
 ---
 
 ## WHAT THIS SUB-SYSTEM IS FOR
@@ -37,6 +42,8 @@ Elaborate is not the goal. Usable is the goal.
 ---
 
 ## THE CORE PROCESSES
+
+**Chapter resume:** For a request to save a chapter position or resume it, read `chapter-resume.md` and follow that workflow before other world-building processes.
 
 **Phase 1 — Questioning (`questioner.md`):**
 The AI companion conducts a structured, layered dialogue with the writer to extract the world's essential elements. The questions move from the large (what kind of world is this?) to the specific (what does someone eat for breakfast in the capital city?). Not every question applies to every project — the sequence adapts to genre and scope.

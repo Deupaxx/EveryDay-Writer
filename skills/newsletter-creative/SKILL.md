@@ -23,6 +23,11 @@ This chain applies on direct invocation (`/ew:newsletter-creative`) exactly as i
 
 For internet essays that should feel especially voice-led, cinematic, or easy to keep reading, also read `skills/newsletter-creative/scripted-essay-reference.md`. Use it to borrow script craft — hook discipline, rehooks, spoken cadence, scene pressure, and payoff — without using screenplay formatting.
 
+
+## Writing boundary
+
+Apply the writing-permission rule in `core/runtime-contract.md` and `core/anti-ai-rules.md` Section 0.3 before doing this task. Default to assistance or critique. Draft or rewrite publication prose only within an explicit user request, with the brief reminder outside the deliverable. All drafting instructions below are conditional on that authorization; direct invocation is not permission. Requested outlines, profiles, and reference/world records remain supporting work.
+
 ---
 
 ## WHAT THIS SKILL IS FOR

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "check": "node bin/check.js",
+    "test:writing-boundary": "node bin/test-writing-boundary.js",
     "package:claude-skill": "node bin/package-claude-skill.js",
     "check:claude-skill": "node bin/package-claude-skill.js --check",
     "prepublishOnly": "node bin/check.js"
