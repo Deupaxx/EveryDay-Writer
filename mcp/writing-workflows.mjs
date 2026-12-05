@@ -11,6 +11,7 @@ export const sharedWritingFiles = [
 ];
 
 export const writingWorkflows = {
+  'chapter-checkpoint': { title: 'Save a chapter checkpoint', description: 'Save the stopping line and unresolved editorial question for an existing chapter.', files: ['skills/world-builder/chapter-resume.md'] },
   audit: { title: 'Writing audit', description: 'Review, critique, edit, or revise existing writing.', files: ['skills/audit/SKILL.md'] },
   'failure-library': { title: 'AI writing failure patterns', description: 'Explain or diagnose AI writing patterns.', files: ['skills/failure-library/SKILL.md'] },
   linkedin: { title: 'LinkedIn writing', description: 'Develop or review LinkedIn posts and articles.', files: ['skills/linkedin/SKILL.md'] },

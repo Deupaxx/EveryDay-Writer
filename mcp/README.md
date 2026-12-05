@@ -14,6 +14,8 @@ During an edit the note briefly moves to its recovery name. If the process stops
 
 For “Where did I leave off?”, the read grant also exposes `resume_workspace_chapter`. It reads the story hub and its referenced chapter and optional note through the same workspace checks. The response includes the saved line, editorial question and up to 4,000 characters of excerpts. A client can call it directly in a fresh session.
 
+For “Save my place in this chapter,” select `chapter-checkpoint` in `get_writing_workflow`. It returns just the checkpoint instructions. The client verifies the stopping line, takes the open question from the writer, and saves both in the story hub when the workspace has a write grant.
+
 Ask the preview “Count the words and characters in this paragraph” or “Show me the blank voice profile worksheet.” The worksheet is also available in the client's MCP resource browser as **Blank writer voice profile**. It is the empty template shipped with Everyday Writer. Your completed profile stays in your writing environment.
 
 For illustration planning, ask “Use Everyday Writer's illustration guidance to suggest visual metaphors for this essay.” The client can use the returned Write Path Illustrator guidance to prepare a shot list or image prompt. The MCP does not call an image generator. Image generation, where available, is handled by the user's AI client and its own terms.

@@ -74,7 +74,13 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     for (const [name, definition] of Object.entries(writingWorkflows)) {
       const result = await client.callTool({ name: 'get_writing_workflow', arguments: { workflow: name } });
       assert.notEqual(result.isError, true, name);
-      for (const file of [...sharedWritingFiles, ...definition.files]) {
+      const shared = name === 'chapter-checkpoint' ? [] : sharedWritingFiles;
+      if (name === 'chapter-checkpoint') {
+        assert.ok(Buffer.byteLength(result.content[0].text) < 5000, 'keep the checkpoint response small');
+        assert.match(result.content[0].text, /edit_workspace_note/);
+        assert.doesNotMatch(result.content[0].text, /# onboarding\//);
+      }
+      for (const file of [...shared, ...definition.files]) {
         const content = await readFile(new URL('../../' + file, import.meta.url), 'utf8');
         assert.ok(result.content[0].text.includes(content), name + ': ' + file);
       }

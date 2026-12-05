@@ -1,5 +1,18 @@
 # Everyday Writer 2.0 development record
 
+## Supervised Obsidian trial, 2026-12-05
+
+On Windows, Obsidian Desktop 1.15.1 opened a fresh vault for Iona Vale, a fictional mystery writer. Codex drove the checkout’s local MCP through the SDK’s stdio client. The fixture used a short writer brief and a 24-word chapter. The brief supplied the writer’s preferences directly. Full voice-profile onboarding and independent client routing from an unprompted conversation remain separate acceptance cases.
+
+| Writer action | Observed result |
+| --- | --- |
+| Ask for comments on the opening | Feedback identified the dry ticket as a clue and asked how Ena recognized it. The first critique created no project notes with writes enabled. On a second critique with the files present, hashes before and after matched for all four project files, including the recovery copy. |
+| Request the project and first checkpoint | MCP created one folder containing a writer brief, chapter and linked story hub. The checkpoint recorded the exact stopping line and the writer’s open question. |
+| Edit the open hub in Obsidian between MCP reads and saves | Obsidian appended “The last crossing is at six.” MCP rejected the stale version. After rereading, MCP updated only the question. Obsidian displayed the updated question and the continuity detail together. The recovery copy matched the version with the Obsidian edit. |
+| Ask where the writer stopped | A fresh read-only MCP process returned the chapter, exact line, revised question and excerpt in one 306-byte tool response. |
+
+The first save retrieved 163,607 bytes of general world-building guidance. Repeating the save with the focused `chapter-checkpoint` workflow returned 3,539 bytes of guidance for the same story. These figures measure UTF-8 tool text from this checkout. The host did not provide billed tokens or a per-action price.
+
 ## Integration audit, 2026-12-05
 
 **Decision.** The integration branch is suitable for a supervised trial with a fictional writer in a disposable project folder. Release approval remains pending.
