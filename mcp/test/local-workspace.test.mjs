@@ -29,6 +29,7 @@ test('opt-in workspace reads and searches stay within the configured folder', { 
   const names = (await client.listTools()).tools.map(tool => tool.name);
   assert(names.includes('read_workspace_note'));
   assert(names.includes('search_workspace_notes'));
+  assert(!names.includes('create_workspace_note'));
   const call = (name, args) => client.callTool({ name, arguments: args });
   const read = await call('read_workspace_note', { id: 'Drafts/Chapter One.md' });
   assert.match(JSON.parse(read.content[0].text).text, /lantern/);
@@ -49,4 +50,26 @@ test('opt-in workspace reads and searches stay within the configured folder', { 
   fs.writeFileSync(path.join(root, 'replacement.md'), 'Unexpected replacement');
   assert.equal((await call('read_workspace_note', { id: 'replacement.md' })).isError, true);
   assert.equal((await call('search_workspace_notes', { query: 'replacement' })).isError, true);
+});
+
+test('separate write grant creates notes without replacing existing files', { timeout: 15000 }, async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ew-write-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'Drafts'));
+  const client = new Client({ name: 'write-test', version: '1' });
+  const transport = new StdioClientTransport({
+    command: process.execPath, args: [entry], env: { EW_WORKSPACE_READ: root, EW_WORKSPACE_WRITE: '1' }
+  });
+  t.after(() => client.close());
+  await client.connect(transport);
+  const create = (id, content) => client.callTool({ name: 'create_workspace_note', arguments: { id, content } });
+  const results = await Promise.all([create('Drafts/New note.md', 'first'), create('Drafts/New note.md', 'second')]);
+  assert.equal(results.filter(result => !result.isError).length, 1);
+  const contents = fs.readFileSync(path.join(root, 'Drafts', 'New note.md'), 'utf8');
+  assert(['first', 'second'].includes(contents));
+  assert.equal((await create('Drafts/New note.md', 'replacement')).isError, true);
+  assert.equal(fs.readFileSync(path.join(root, 'Drafts', 'New note.md'), 'utf8'), contents);
+  assert.equal((await create('../outside.md', 'outside')).isError, true);
+  assert.equal((await create('Missing/note.md', 'missing parent')).isError, true);
+  assert.deepEqual(fs.readdirSync(path.join(root, 'Drafts')), ['New note.md']);
 });

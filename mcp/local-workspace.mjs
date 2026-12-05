@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const maxBytes = 100_000;
 const maxFiles = 1000;
@@ -31,7 +32,7 @@ export function openWorkspace(grant) {
     }
   }
 
-  function resolve(id) {
+  function resolve(id, create = false) {
     if (typeof id !== 'string' || !id || path.isAbsolute(id) || id.includes('\\')) {
       throw new Error('Use a workspace-relative Markdown path with forward slashes.');
     }
@@ -45,7 +46,7 @@ export function openWorkspace(grant) {
     inspectRoot();
     for (let i = 0; i < parts.length; i++) {
       current = path.join(current, parts[i]);
-      inspect(current, i < parts.length - 1);
+      if (!create || i < parts.length - 1) inspect(current, i < parts.length - 1);
     }
     return current;
   }
@@ -103,5 +104,28 @@ export function openWorkspace(grant) {
     return { matches, truncated, skippedOversized };
   }
 
-  return { read, search };
+  function create(id, content) {
+    const target = resolve(id, true);
+    const parent = path.dirname(target);
+    const temp = path.join(parent, '.ew-create-' + crypto.randomBytes(16).toString('hex'));
+    let createdTemp = false;
+    let published = false;
+    try {
+      fs.writeFileSync(temp, content, { encoding: 'utf8', flag: 'wx' });
+      createdTemp = true;
+      resolve(id, true);
+      fs.linkSync(temp, target);
+      published = true;
+    } finally {
+      if (createdTemp) {
+        try { fs.unlinkSync(temp); }
+        catch (error) {
+          if (!published) throw error;
+        }
+      }
+    }
+    return { id };
+  }
+
+  return { read, search, create };
 }

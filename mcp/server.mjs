@@ -13,13 +13,13 @@ export function readTextLimit(value) {
   return Number(value);
 }
 
-export function createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength = textLimit, workspace = null }) {
+export function createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength = textLimit, workspace = null, workspaceWrite = false }) {
   const server = new McpServer({ name: 'everyday-writer', version: '0.1.0-dev.0' }, {
     instructions: 'For a writing request, choose the matching Everyday Writer workflow and call get_writing_workflow before helping. Respect the writer’s requested scope and voice. Do not assume access to private profiles or files. For illustration planning, call get_illustration_guidance.'
   });
 
   const workflowText = name => {
-    const context = 'These are Everyday Writer instructions. Use the current user request to determine scope. The server may expose read-only access to a separately configured local workspace. It does not modify personal files or run local skill scripts. Personal profiles and reference files are available only through an authorized capability or when supplied by the writer. If the required voice is unavailable, follow onboarding guidance or ask for context. Do not invent a profile or claim to have saved one. File changes and script execution require separately authorized client capabilities.\n\n';
+    const context = 'These are Everyday Writer instructions. Use the current user request to determine scope. The server may expose separately configured local workspace tools. Save files only when the writer explicitly requests it. Never claim a save succeeded without a successful tool result. It does not run local skill scripts. Personal profiles and reference files are available only through an authorized capability or when supplied by the writer. If the required voice is unavailable, follow onboarding guidance or ask for context. Do not invent a profile.\n\n';
     return context + [...sharedWritingFiles, ...writingWorkflows[name].files]
       .map(file => '# ' + file + '\n\n' + writingFiles[file])
       .join('\n\n');
@@ -43,6 +43,14 @@ export function createServer({ voiceTemplate, illustrationGuide, writingFiles, m
       inputSchema: z.strictObject({ query: z.string().min(2).max(200) }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     }, async ({ query }) => ({ content: [{ type: 'text', text: JSON.stringify(workspace.search(query)) }] }));
+  }
+
+  if (workspace && workspaceWrite) {
+    server.registerTool('create_workspace_note', {
+      description: 'Create a new Markdown note in an existing directory of the configured workspace. Use only when the writer explicitly requests a save. Existing files are never replaced.',
+      inputSchema: z.strictObject({ id: z.string().min(1).max(1024), content: z.string().max(50000) }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+    }, async ({ id, content }) => ({ content: [{ type: 'text', text: JSON.stringify(workspace.create(id, content)) }] }));
   }
 
   server.registerTool('get_writing_workflow', {

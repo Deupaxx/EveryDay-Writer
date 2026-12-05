@@ -13,4 +13,11 @@ const writingFiles = Object.fromEntries(await Promise.all(writingFilesToLoad.map
   await readFile(new URL('../' + file, import.meta.url), 'utf8')
 ])));
 const workspace = openWorkspace(process.env.EW_WORKSPACE_READ);
-serveStdio(() => createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength, workspace }));
+if (process.env.EW_WORKSPACE_WRITE && process.env.EW_WORKSPACE_WRITE !== '1') {
+  throw new Error('EW_WORKSPACE_WRITE must be 1 or unset.');
+}
+if (process.env.EW_WORKSPACE_WRITE === '1' && !workspace) {
+  throw new Error('EW_WORKSPACE_WRITE requires EW_WORKSPACE_READ.');
+}
+const workspaceWrite = process.env.EW_WORKSPACE_WRITE === '1';
+serveStdio(() => createServer({ voiceTemplate, illustrationGuide, writingFiles, maxTextLength, workspace, workspaceWrite }));

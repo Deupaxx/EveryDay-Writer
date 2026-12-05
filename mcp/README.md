@@ -6,7 +6,9 @@ Set `EW_WORKSPACE_READ` to the absolute path of a directory before starting the 
 
 The optional `read_workspace_note` tool accepts a relative path and a character offset, returning at most 6,000 characters and a continuation offset. `search_workspace_notes` returns up to 20 literal matches, reports when it stops at its traversal or result limit, and counts oversized files it skipped. Files larger than 100,000 bytes are rejected for direct reads. This search does not rank results.
 
-This is an experimental preview. Path checks reject redirects, but they have not been proven safe against another process replacing a directory at the same instant as a read. Use a disposable test folder until concurrent path replacement has been addressed. No MCP file creation or editing is available yet.
+To enable experimental creation of new notes in existing directories, also set `EW_WORKSPACE_WRITE=1` before startup. This adds `create_workspace_note`. The client should use it only for an explicit save request. The tool creates a new file without replacing an existing file. It requires a filesystem that supports hard links. A failed call can leave a hidden temporary file if the process is interrupted. Existing notes cannot yet be edited, and directories cannot yet be created through the MCP.
+
+This is an experimental preview. Path checks reject redirects, but they have not been proven safe against another process replacing a directory at the same instant as a read or write. Use a disposable test folder until concurrent path replacement has been addressed.
 
 Ask the preview “Count the words and characters in this paragraph” or “Show me the blank voice profile worksheet.” The worksheet is also available in the client's MCP resource browser as **Blank writer voice profile**. It is the empty template shipped with Everyday Writer. Your completed profile stays in your writing environment.
 
