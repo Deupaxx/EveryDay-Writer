@@ -41,3 +41,34 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run test:preview
+
+  mcpfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/mcpfs
+          ref: 48b359f59fb58b7d679594d42dadaa205fd2e62c
+          path: upstream-mcpfs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check FUSE support
+        run: |
+          if ! command -v fusermount3; then
+            sudo apt-get update -qq
+            sudo apt-get install -y fuse3
+          fi
+          test -c /dev/fuse
+      - run: cargo build --manifest-path upstream-mcpfs/Cargo.toml --locked -p mcpfs-fusefs
+      - run: npm run pack:preview --prefix mcp
+      - name: Mount and exercise the packaged server
+        run: bash mcp/check-mcpfs.sh "$PWD/upstream-mcpfs/target/debug/mcpfs-fusefs" "$PWD"/dist/everyday-writer-mcp-*.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: everyday-writer-mcp-preview
+          path: dist/everyday-writer-mcp-*.tgz
+          if-no-files-found: error
