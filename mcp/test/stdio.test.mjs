@@ -65,6 +65,10 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     const { contents } = await client.readResource({ uri: guide });
     const source = await readFile(new URL('../../core/voice-profile-template.md', import.meta.url), 'utf8');
     assert.equal(contents[0].text, source);
+    for (const item of [entryPoint.contents[0], chapter.contents[0], contents[0]]) {
+      const metadata = resources.find(resource => resource.uri === item.uri);
+      assert.equal(metadata.size, Buffer.byteLength(item.text), item.uri);
+    }
     const template = await client.callTool({ name: 'get_voice_profile_template', arguments: {} });
     assert.equal(template.content[0].text, source);
     const invalidTemplate = await client.callTool({ name: 'get_voice_profile_template', arguments: { path: 'private.md' } });

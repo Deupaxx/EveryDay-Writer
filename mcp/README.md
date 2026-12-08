@@ -2,6 +2,8 @@
 
 ## Install the preview tarball
 
+Open a successful [Local MCP checks run](https://github.com/Deupaxx/EveryDay-Writer/actions/workflows/mcp.yml) that includes the `mcpfs` job. Download `everyday-writer-mcp-preview` from the run’s Artifacts section and unzip it to obtain the `.tgz` file. GitHub requires sign-in to download workflow artifacts.
+
 Use Node.js 20 or newer. In a folder where you want to keep the server, install the supplied tarball by its local path. For example, with the file in the current folder, run:
 
 ```sh
@@ -47,6 +49,8 @@ An MCP client can list and read these resources directly on Windows. For an opti
 ```
 
 From another shell, read `$MOUNT_DIR/resources/ew/workflows/world-builder/index.md` or run `"$MOUNT_DIR/search" --resources 'where did I leave off?'`. A mounted tool uses the grants configured on its MCP server. [MCPFS build and mount instructions](https://github.com/openai/mcpfs#mount-with-fuse)
+
+For a packaged installation, substitute the absolute path to `node_modules/everyday-writer-mcp/mcp/stdio.mjs` for the checkout entry point in the mount command. Set `EW_WORKSPACE_READ` to the story folder in the environment of the mount process. With a saved checkpoint in that folder, run `"$MOUNT_DIR/tools/resume_workspace_chapter" '{}'` to retrieve its passage and question. Unmount with `fusermount3 -u "$MOUNT_DIR"` when finished.
 
 Ask the preview “Count the words and characters in this paragraph” or “Show me the blank voice profile worksheet.” The worksheet is also available in the client's MCP resource browser as **Blank writer voice profile**. It is the empty template shipped with Everyday Writer. Your completed profile stays in your writing environment.
 

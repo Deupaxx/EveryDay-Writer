@@ -141,15 +141,17 @@ export function createServer({ voiceTemplate, illustrationGuide, writingFiles, m
   server.registerResource('voice-profile-template', 'ew://guides/voice-profile-template', {
     title: 'Blank writer voice profile',
     description: 'The public Everyday Writer worksheet for describing a writing voice.',
+    size: Buffer.byteLength(voiceTemplate),
     mimeType: 'text/markdown'
   }, async uri => ({
     contents: [{ uri: uri.href, mimeType: 'text/markdown', text: voiceTemplate }]
   }));
   for (const { file, name, title, description } of worldBuilderResources) {
+    const text = writingFiles['skills/world-builder/' + file];
     server.registerResource(name, 'ew://workflows/world-builder/' + file, {
-      title, description, mimeType: 'text/markdown'
+      title, description, mimeType: 'text/markdown', size: Buffer.byteLength(text)
     }, async uri => ({
-      contents: [{ uri: uri.href, mimeType: 'text/markdown', text: writingFiles['skills/world-builder/' + file] }]
+      contents: [{ uri: uri.href, mimeType: 'text/markdown', text }]
     }));
   }
   return server;
