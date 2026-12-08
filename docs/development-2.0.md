@@ -1,5 +1,11 @@
 # Everyday Writer 2.0 development record
 
+## Linux MCPFS pilot, 2026-12-08
+
+GitHub Actions built MCPFS from upstream commit `48b359f59fb58b7d679594d42dadaa205fd2e62c` and launched the installed Everyday Writer tarball on Ubuntu through a local FUSE mount. The first mount returned an empty guide to `cat`. Advertising each public resource’s UTF-8 byte length fixed the first read.
+
+The mounted index and chapter guide matched their packaged Markdown files byte-for-byte. A catalog search for “where did I leave off?” found the guide. Running the mounted resume tool returned the expected chapter, stopping line, question and excerpt from a disposable story. The edit tool was absent under the read-only workspace grant. The workflow uploaded the tested tarball for pilot downloads. [Compatibility run](https://github.com/Deupaxx/EveryDay-Writer/actions/runs/48082400213) · [Installation guide](../mcp/README.md#install-the-preview-tarball)
+
 ## Standalone MCP preview package, 2026-12-08
 
 Maintainers can build a local npm tarball from the integration checkout. The pack script stages the server, Python workspace helper, chapter lookup, public writing catalog, README and licenses. It compares npm’s archive inventory with that list and includes a shrinkwrap of the runtime dependencies. The preview keeps its private package flag.
