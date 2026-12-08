@@ -10,6 +10,8 @@ import { sharedWritingFiles, writingWorkflows } from '../writing-workflows.mjs';
 
 const entry = fileURLToPath(new URL('../stdio.mjs', import.meta.url));
 const guide = 'ew://guides/voice-profile-template';
+const worldIndex = 'ew://workflows/world-builder/index.md';
+const chapterGuide = 'ew://workflows/world-builder/chapter-resume.md';
 
 test('text budget has a bounded default and rejects invalid overrides', () => {
   assert.equal(readTextLimit(undefined), 50_000);
@@ -47,7 +49,19 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
       assert.equal((await count(invalid)).isError, true);
     }
     const { resources } = await client.listResources();
-    assert.deepEqual(resources.map(resource => resource.uri), [guide]);
+    assert.deepEqual(resources.map(resource => resource.uri).sort(), [guide, worldIndex, chapterGuide].sort());
+    const entryPoint = await client.readResource({ uri: worldIndex });
+    const link = entryPoint.contents[0].text.match(/\[Save and resume a chapter\]\(([^)]+)\)/);
+    assert.ok(link, 'the index links to the task instructions');
+    const linkedUri = new URL(link[1], worldIndex).href;
+    assert.equal(linkedUri, chapterGuide);
+    const searchable = resources.find(resource => resource.description?.toLowerCase().includes('where did i leave off?'));
+    assert.equal(searchable?.uri, linkedUri);
+    const chapter = await client.readResource({ uri: linkedUri });
+    const expectedChapter = await readFile(new URL('../../skills/world-builder/chapter-resume.md', import.meta.url), 'utf8');
+    assert.deepEqual(chapter.contents.map(({ uri, mimeType, text }) => ({ uri, mimeType, text })), [
+      { uri: chapterGuide, mimeType: 'text/markdown', text: expectedChapter }
+    ]);
     const { contents } = await client.readResource({ uri: guide });
     const source = await readFile(new URL('../../core/voice-profile-template.md', import.meta.url), 'utf8');
     assert.equal(contents[0].text, source);
@@ -77,6 +91,8 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
       const shared = name === 'chapter-checkpoint' ? [] : sharedWritingFiles;
       if (name === 'chapter-checkpoint') {
         assert.ok(Buffer.byteLength(result.content[0].text) < 5000, 'keep the checkpoint response small');
+        t.diagnostic('Chapter guidance (UTF-8 bytes): index ' + Buffer.byteLength(entryPoint.contents[0].text) +
+          ', guide ' + Buffer.byteLength(chapter.contents[0].text) + ', tool ' + Buffer.byteLength(result.content[0].text));
         assert.match(result.content[0].text, /edit_workspace_note/);
         assert.doesNotMatch(result.content[0].text, /# onboarding\//);
       }

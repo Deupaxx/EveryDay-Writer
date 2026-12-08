@@ -38,16 +38,37 @@ test('a fresh read-only session recovers the saved chapter question', async t =>
   } finally {
     await writer.close();
   }
+  const lookup = { name: 'resume_workspace_chapter', arguments: { folder: 'Manuscript' } };
   const reader = await connect({});
+  let direct;
   try {
-    const result = await reader.callTool({ name: 'resume_workspace_chapter', arguments: { folder: 'Manuscript' } });
-    const saved = JSON.parse(result.content[0].text);
+    const result = await reader.callTool(lookup);
+    assert.notEqual(result.isError, true, result.content[0]?.text);
+    direct = result.content[0].text;
+    const saved = JSON.parse(direct);
     assert.equal(saved.chapter, 'Chapter One.md');
     assert.equal(saved.anchor, anchor);
     assert.equal(saved.question, 'Who sealed the envelope?');
     assert.ok(saved.excerpt.includes(anchor));
   } finally {
     await reader.close();
+  }
+  const browser = await connect({});
+  try {
+    const listed = (await browser.listResources()).resources.map(resource => resource.uri);
+    assert.deepEqual(listed.sort(), [
+      'ew://guides/voice-profile-template',
+      'ew://workflows/world-builder/chapter-resume.md',
+      'ew://workflows/world-builder/index.md'
+    ]);
+    await assert.rejects(browser.readResource({ uri: 'ew://workflows/world-builder/Manuscript/Chapter%20One.md' }));
+    const guide = await browser.readResource({ uri: 'ew://workflows/world-builder/chapter-resume.md' });
+    assert.ok(guide.contents[0].text.includes(lookup.name));
+    const afterGuide = await browser.callTool(lookup);
+    assert.equal(afterGuide.content[0].text, direct);
+    t.diagnostic('Both sessions recovered the same ' + Buffer.byteLength(direct) + '-byte checkpoint response.');
+  } finally {
+    await browser.close();
   }
 });
 

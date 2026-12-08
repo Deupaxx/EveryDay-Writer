@@ -28,7 +28,15 @@ export const writingWorkflows = {
   'world-builder': { title: 'Story world-building', description: 'Develop fictional worlds, map manuscripts, or save and resume a chapter.', files: ['skills/world-builder/SKILL.md', 'skills/world-builder/questioner.md', 'skills/world-builder/skeleton-template.md', 'skills/world-builder/manuscript-ingest.md', 'skills/world-builder/obsidian-output.md', 'skills/world-builder/chapter-resume.md'] }
 };
 
+export const worldBuilderResources = [
+  { file: 'index.md', name: 'world-builder-index', title: 'World-builder workflows',
+    description: 'Choose a workflow for a chapter checkpoint, world-building or manuscript mapping.' },
+  { file: 'chapter-resume.md', name: 'chapter-resume', title: 'Save and resume a chapter',
+    description: 'Save my place in this chapter. Where did I leave off? Recover the stopping line and open editorial question.' }
+];
+
 export const writingFilesToLoad = [...new Set([
+  ...worldBuilderResources.map(({ file }) => 'skills/world-builder/' + file),
   ...sharedWritingFiles,
   ...Object.values(writingWorkflows).flatMap(workflow => workflow.files)
 ])];

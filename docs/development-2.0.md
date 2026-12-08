@@ -1,5 +1,34 @@
 # Everyday Writer 2.0 development record
 
+## Fresh Codex client trial, 2026-12-08
+
+The chapter workflow is ready for a Windows source-checkout pilot. Keep the direct resume tool and the browsable world-builder index. The client used the index when the writer asked to explore the workflows. Reading it would add a step to an ordinary resume request.
+
+Each case started a fresh Codex CLI 0.174.0-alpha.17 process with a synthetic story, a local stdio server, and an ephemeral session. The shell was read-only. For the successful save, the MCP server had a write grant to a disposable copy and the client had session-scoped approval for the edit tool. This exercised an approved edit. The interactive approval dialog remains untested.
+
+| Writer request | Observed result |
+| --- | --- |
+| “Where did I leave off in my chapter, and what was I trying to decide?” | The previous revision (`d116ba1`) and the hierarchy candidate each selected `resume_workspace_chapter` in one call. Both returned the exact stopping line and question, read zero guidance bytes, and left both story files untouched. Each checkpoint response contained 335 UTF-8 bytes. |
+| Browse the chapter workflows and find the save guide | Codex retrieved the focused checkpoint workflow, listed resources, and read the world-builder index. It linked the correct guide and explained which line and question to bring. The story files stayed untouched. |
+| Save at “the kettle line” with a new question | With approval, Codex selected the focused workflow, read the chapter and hub, and edited the hub. The new checkpoint contained the exact line and writer-supplied question. The chapter hash stayed the same and the recovery copy matched the original hub. A fresh read-only client recovered the new checkpoint in one 327-byte response. |
+| Make the same save when the client cannot collect approval | Before the guidance change Codex attempted a shell edit after MCP cancelled the write. The shell blocked it. The guide and server now direct the client to stop and show the unsaved proposal. In the retest, Codex made no further write attempt after cancellation. The directory contents and file hashes matched the original. |
+
+The focused save tool returned 3,692 UTF-8 bytes after the guidance change. A direct read of the guide returned 3,105 bytes. For the matched resume runs, Codex reported 63,853 input tokens (55,936 cached) on the previous revision and 72,720 (62,080 cached) on the candidate, with 158 output tokens in each. These are whole-session totals from one run per revision. They do not establish token savings.
+
+A clean Windows source copy installed 14 locked MCP dependencies and passed all six MCP tests. The root npm package dry run included the workflow index and omitted `mcp/stdio.mjs`. Distribute the local preview from source using the setup guide. A standalone npm release would need a packaged server and a clean install test of that artifact. The Linux MCPFS mount is still unverified. [Local preview setup](../mcp/README.md#set-up-from-this-checkout)
+
+## Chapter workflow discovery, 2026-12-07
+
+The integration checkout already has a focused save workflow and a one-call resume tool. The first hierarchy pilot adds a small world-builder index and its linked chapter guide as fixed MCP resources. A client can browse them with ordinary MCP resource reads. MCPFS can project the same URI hierarchy on Linux. The resources contain public instructions. An actual checkpoint is read through the workspace tool using its configured folder grant. [Setup and paths](../mcp/README.md#browse-chapter-workflows)
+
+| Route | Windows stdio observation |
+| --- | --- |
+| Discover a workflow | Both tested protocol versions listed the index and guide. The index link resolved to a listed URI and returned the exact shipped chapter guide. Its advertised description contains “Where did I leave off?” |
+| Learn how to save | Reading the guide directly returned 2,952 UTF-8 bytes. Reading the index first added 764 bytes. The existing focused tool returned 3,539 bytes. These figures count text payloads and exclude protocol metadata. |
+| Recover a saved place | Two fresh read-only SDK sessions used the same synthetic story. A direct lookup and a lookup after reading the guide returned the identical 174-byte response with the latest saved question. Only the public guides and worksheet appeared in the resource catalog. |
+
+The follow-up Codex comparison and the decision on the scope of the index are recorded above.
+
 ## Supervised Obsidian trial, 2026-12-05
 
 On Windows, Obsidian Desktop 1.15.1 opened a fresh vault for Iona Vale, a fictional mystery writer. Codex drove the checkout’s local MCP through the SDK’s stdio client. The fixture used a short writer brief and a 24-word chapter. The brief supplied the writer’s preferences directly. Full voice-profile onboarding and independent client routing from an unprompted conversation remain separate acceptance cases.

@@ -14,7 +14,21 @@ During an edit the note briefly moves to its recovery name. If the process stops
 
 For “Where did I leave off?”, the read grant also exposes `resume_workspace_chapter`. It reads the story hub and its referenced chapter and optional note through the same workspace checks. The response includes the saved line, editorial question and up to 4,000 characters of excerpts. A client can call it directly in a fresh session.
 
-For “Save my place in this chapter,” select `chapter-checkpoint` in `get_writing_workflow`. It returns just the checkpoint instructions. The client verifies the stopping line, takes the open question from the writer, and saves both in the story hub when the workspace has a write grant.
+For “Save my place in this chapter,” open **Save and resume a chapter** in the resource browser or select `chapter-checkpoint` in `get_writing_workflow`. The client verifies the stopping line, takes the open question from the writer, and saves both in the story hub when the workspace has a write grant.
+
+If your client asks you to approve the workspace edit, a completed save requires that approval as well. In a session that cannot display the approval prompt, expect the proposed checkpoint in chat and the old checkpoint on disk. To apply the proposal, open an interactive session and approve the edit there.
+
+### Browse chapter workflows
+
+Open `ew://workflows/world-builder/index.md` and follow its chapter link, or read `ew://workflows/world-builder/chapter-resume.md` directly. Both resources contain public guidance and are available with the default configuration. Manuscripts and saved checkpoints stay in the selected workspace and are retrieved through its granted tools.
+
+An MCP client can list and read these resources directly on Windows. For an optional Linux filesystem view, build MCPFS from its checkout and run its FUSE binary from the build directory. For example, with an existing empty mount directory and the Linux paths to both checkouts:
+
+```bash
+"$MCPFS_DIR/target/release/mcpfs-fusefs" mount stdio:// "$MOUNT_DIR" -- node "$EW_DIR/mcp/stdio.mjs"
+```
+
+From another shell, read `$MOUNT_DIR/resources/ew/workflows/world-builder/index.md` or run `"$MOUNT_DIR/search" --resources 'where did I leave off?'`. A mounted tool uses the grants configured on its MCP server. [MCPFS build and mount instructions](https://github.com/openai/mcpfs#mount-with-fuse)
 
 Ask the preview “Count the words and characters in this paragraph” or “Show me the blank voice profile worksheet.” The worksheet is also available in the client's MCP resource browser as **Blank writer voice profile**. It is the empty template shipped with Everyday Writer. Your completed profile stays in your writing environment.
 
