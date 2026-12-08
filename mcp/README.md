@@ -1,5 +1,23 @@
 # Everyday Writer local MCP preview
 
+## Install the preview tarball
+
+Use Node.js 20 or newer. In a folder where you want to keep the server, install the supplied tarball by its local path. For example, with the file in the current folder, run:
+
+```sh
+npm install --ignore-scripts ./everyday-writer-mcp-0.1.0-dev.0.tgz
+```
+
+Configure your MCP client to launch Node over stdio with the absolute path to `node_modules/everyday-writer-mcp/mcp/stdio.mjs` as its sole argument. For Codex on Windows, run this from the installation folder:
+
+```powershell
+codex mcp add everyday-writer -- node (Resolve-Path .\node_modules\everyday-writer-mcp\mcp\stdio.mjs).Path
+```
+
+Reload the connection and ask to count the words in “A quiet morning.” The expected count is three. Add a workspace grant for chapter lookup or saves as described below.
+
+Maintainers can run `npm run test:preview --prefix mcp` from the checkout. It builds the tarball in `dist/`, checks its file inventory, installs it in a temporary folder and exercises the installed server. Use `npm run pack:preview --prefix mcp` to build just the tarball.
+
 ## Experimental local workspace reading
 
 Set `EW_WORKSPACE_READ` to the absolute path of a directory before starting the local stdio server to grant read-only access to its non-hidden Markdown files. Leave it unset to keep the original public-guidance-only server. Select the narrowest folder needed. A path supplied through a tool call cannot grant access. Retrieved content is sent to the AI client and may enter its model provider's context.
@@ -40,7 +58,7 @@ Clients that display MCP prompts can also show shortcuts such as `substack-notes
 
 With workspace access disabled, the server supplies public guidance. With a read grant, notes in the selected folder can be retrieved, including profiles stored there. If your client cannot access it, provide the relevant voice context or follow the onboarding guidance.
 
-The server runs on your computer and requires no account or API key. Your AI application sets its own subscription, usage and data-handling terms. Use the existing [skill installation guide](../docs/distribution.md) for the full writing workflows. You can try the workspace tools against a disposable Obsidian project folder.
+The server runs on your computer and requires no account or API key. Your AI application sets its own subscription, usage and data-handling terms. You can try the workspace tools against a disposable Obsidian project folder. [Skill installation guide](https://github.com/Deupaxx/EveryDay-Writer/blob/main/docs/distribution.md)
 
 ## Set up from this checkout
 
@@ -67,4 +85,4 @@ Restart the client or reload its MCP connections and look for `document_statisti
 - Launch Node directly through the client. Starting the script in a terminal waits for protocol input. The server prints no startup banner, can save submitted text locally when write access is enabled, and makes no network requests.
 - To remove this preview from Codex, run `codex mcp remove everyday-writer`. Other clients can remove the connection from their MCP settings.
 
-See the [development record](../docs/development-2.0.md) for sources, observed host behavior, integration decisions and release gates.
+Sources, observed host behavior and release checks are in the [development record](https://github.com/Deupaxx/EveryDay-Writer/blob/main/docs/development-2.0.md).

@@ -7,6 +7,8 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node stdio.mjs",
+    "pack:preview": "node pack-preview.mjs",
+    "test:preview": "npm run pack:preview && node verify-preview.mjs",
     "test": "node --test"
   },
   "dependencies": {

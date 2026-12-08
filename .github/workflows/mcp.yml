@@ -40,3 +40,4 @@ jobs:
       - run: python -B test_workspace_io.py
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm run test:preview

@@ -1,5 +1,11 @@
 # Everyday Writer 2.0 development record
 
+## Standalone MCP preview package, 2026-12-08
+
+Maintainers can build a local npm tarball from the integration checkout. The pack script stages the server, Python workspace helper, chapter lookup, public writing catalog, README and licenses. It compares npm’s archive inventory with that list and includes a shrinkwrap of the runtime dependencies. The preview keeps its private package flag.
+
+Run `npm run test:preview --prefix mcp` to build the artifact, install it outside the checkout, and exercise the installed server with the stdio and workspace tests. The existing skills installer has its own distribution path. [Tarball installation](../mcp/README.md#install-the-preview-tarball)
+
 ## Fresh Codex client trial, 2026-12-08
 
 The chapter workflow is ready for a Windows source-checkout pilot. Keep the direct resume tool and the browsable world-builder index. The client used the index when the writer asked to explore the workflows. Reading it would add a step to an ordinary resume request.

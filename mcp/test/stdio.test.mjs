@@ -8,7 +8,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { readTextLimit } from '../server.mjs';
 import { sharedWritingFiles, writingWorkflows } from '../writing-workflows.mjs';
 
-const entry = fileURLToPath(new URL('../stdio.mjs', import.meta.url));
+const entry = process.env.EW_TEST_SERVER_ENTRY || fileURLToPath(new URL('../stdio.mjs', import.meta.url));
 const guide = 'ew://guides/voice-profile-template';
 const worldIndex = 'ew://workflows/world-builder/index.md';
 const chapterGuide = 'ew://workflows/world-builder/chapter-resume.md';

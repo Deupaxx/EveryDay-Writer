@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
-const entry = fileURLToPath(new URL('../stdio.mjs', import.meta.url));
+const entry = process.env.EW_TEST_SERVER_ENTRY || fileURLToPath(new URL('../stdio.mjs', import.meta.url));
 
 test('a fresh read-only session recovers the saved chapter question', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ew-cold-resume-'));
