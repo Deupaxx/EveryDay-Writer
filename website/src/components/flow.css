@@ -1,0 +1,222 @@
+/* Rounded, stepped panel cutouts and the fine paths connecting each scene. */
+.lp-corners{position:absolute;z-index:2;inset:0 0 auto;height:clamp(40px,5.5vw,80px);display:flex;justify-content:space-between;pointer-events:none}
+.lp-corners svg{display:block;width:clamp(40px,5.5vw,80px);height:100%;fill:var(--canvas)}
+.lp-corners svg:last-child{transform:scaleX(-1)}
+.lp-corners-bottom{inset:auto 0 -2px;transform:scaleY(-1)}
+.lp-hero-thread{position:relative;height:150px;margin:0 auto;pointer-events:none}
+.lp-thread-line{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--paper);transform:translateX(-50%)}
+.lp .lp-thread-flare{position:absolute;display:block;width:64px;height:28px;left:50%;transform:translateX(-50%);overflow:visible}
+.lp .lp-thread-flare path{stroke:none;fill:var(--paper)}
+.lp .lp-thread-top{top:-1px}
+.lp .lp-thread-bottom{bottom:-1px;transform:translateX(-50%) rotate(180deg)}
+.lp-manifesto-label{position:relative;display:inline-block;background:var(--paper);padding:13px 20px;border-radius:30px;font-size:9px}
+.lp-overview .lp-corners-bottom svg{fill:var(--paper)}
+.lp-final{min-height:700px;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 8% 155px}
+.lp-aurora{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.lp-final-thread{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
+.lp-final-copy{position:relative;z-index:1;max-width:780px}
+.lp-feature-track{position:relative;display:grid;gap:clamp(40px,5vw,76px);min-width:0}
+.lp-pattern-frame{position:relative;z-index:1;overflow:hidden;border:7px solid var(--join);border-radius:23px;background:var(--paper)}
+.lp-pattern-motion{width:100%;height:100%;transform:scale(1.1);animation:lp-pattern-level-drift 13s ease-in-out infinite alternate;will-change:transform}
+.lp-feature-row:nth-child(2) .lp-pattern-motion{animation-duration:15s;animation-direction:alternate-reverse}
+.lp-feature-row:nth-child(3) .lp-pattern-motion{animation-duration:14s;animation-delay:-4s}
+.lp-feature-copy p{font-size:13px;line-height:1.75;color:var(--muted);max-width:32ch;margin:0}
+.lp-stories{grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:0}
+.lp-story-intro{padding-right:clamp(24px,3vw,48px)}
+ .lp-feature-row{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.lp-pattern-node{position:relative;width:min(84%,310px);justify-self:center}
+.lp-pattern-frame{width:100%;aspect-ratio:1.6}
+.lp-feature-copy{padding-left:clamp(20px,3vw,45px)}
+.lp-feature-copy mark{background:var(--shell);color:inherit;padding:.04em .16em;border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lp-feature-row:nth-child(2) mark{background:var(--ochre)}.lp-feature-row:nth-child(3) mark{background:var(--apricot)}
+.lp-footer-edge{position:absolute;z-index:-1;top:0;left:0;width:100%;height:90px;overflow:visible;fill:var(--footer-paper);pointer-events:none}
+.lp-closing-thread{position:relative;width:100%;max-width:1440px;height:150px;margin:0 auto;pointer-events:none}
+.lp-closing-flare{position:absolute;top:-1px;left:50%;width:48px;height:21px;transform:translateX(-50%);fill:var(--paper)}
+@media(max-width:560px){.lp-closing-thread{height:100px}}
+.lp-feature-track{--lp-feature-gap:clamp(40px,5vw,76px);gap:var(--lp-feature-gap)}
+.lp-feature-track::before{display:none}
+.lp-pattern-node{align-self:stretch;display:flex;flex-direction:column}
+.lp-pattern-frame{flex:0 0 auto}
+.lp-node-link{position:relative;z-index:2;align-self:center;flex:1 0 var(--lp-feature-gap);width:64px;height:auto;min-height:var(--lp-feature-gap);margin-top:-1px;margin-bottom:calc(-1 * var(--lp-feature-gap) - 1px);fill:var(--join);pointer-events:none}
+/* A single SVG crosses the canvas and final panel without a seam. */
+.lp-final-flow{position:relative;width:100%;max-width:1440px;margin:0 auto}
+.lp-final-flow .lp-final-thread{z-index:3;opacity:1}
+@media(max-width:560px){
+  .lp-feature-track{--lp-feature-gap:50px;gap:var(--lp-feature-gap)}
+  .lp-feature-row{grid-template-columns:minmax(0, .38fr) minmax(0, .62fr);gap:18px;align-items:start}
+  .lp-pattern-node{width:100%;justify-self:stretch}
+  .lp-pattern-frame{aspect-ratio:1.3;border-width:6px;border-radius:19px}
+  .lp-node-link{display:block;width:52px}
+  .lp-feature-copy{padding:0;background:transparent;min-width:0}
+  .lp-feature-copy h3{font-size:clamp(18px,5vw,24px);line-height:1.18;margin:0 0 9px}
+  .lp-feature-copy p{font-size:12px;line-height:1.55;max-width:none}
+}
+/* The FAQ entrance stays in the same coordinate space while answers expand. */
+.lp-faq-flow{position:relative;max-width:1440px;margin:0 auto;isolation:isolate;overflow:visible}
+.lp-faq-connector{position:absolute;top:0;left:0;width:1px;height:1px;overflow:visible;fill:var(--paper);pointer-events:none;z-index:5}
+.lp-faq{max-width:1440px;margin:0 auto;background:transparent;padding:160px clamp(26px,5vw,72px) 35px;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(35px,7vw,100px);align-items:start}
+.lp-faq h2{font-size:clamp(38px,4.5vw,64px);line-height:1.05;margin:0 0 18px}
+.lp-faq-intro p{max-width:340px;color:var(--muted);line-height:1.7;font-size:14px}
+.lp-faq-list{background:var(--paper);border-radius:24px;padding:clamp(20px,3vw,44px);min-width:0}
+.lp-faq-item+.lp-faq-item{border-top:1px solid var(--rule)}
+.lp-faq-item h3{margin:0;letter-spacing:normal}
+.lp-faq-question{width:100%;border:0;background:transparent;cursor:pointer;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:20px;padding:23px 2px;font:inherit;font-size:clamp(17px,1.45vw,21px);line-height:1.4;color:var(--ink)}
+.lp-faq-question:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.lp-faq-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid var(--rule);border-radius:12px;font-size:24px;line-height:1;color:var(--ink);transition:background .2s,color .2s}
+.lp-faq-question:hover .lp-faq-icon,.lp-faq-question[aria-expanded=true] .lp-faq-icon{background:var(--ink);color:var(--paper)}
+.lp-faq-answer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1),opacity .24s ease}
+.lp-faq-answer.is-open{grid-template-rows:1fr;opacity:1}
+.lp-faq-answer>div{min-height:0;overflow:hidden}
+.lp-faq-answer p{max-width:580px;margin:0;padding:0 48px 24px 2px;color:var(--muted);font-size:14px;line-height:1.7}
+@media(max-width:700px){.lp-faq{grid-template-columns:1fr;gap:80px;padding:120px 24px 25px}.lp-faq h2{font-size:38px}.lp-faq-list{padding:18px}.lp-faq-question{padding:19px 2px}.lp-faq-icon{width:38px;height:38px}}
+.lp-scroll-word{display:inline-block;margin-right:.25em}
+.lp-scroll-word.is-emphasized{color:var(--ink);font-weight:500}
+.lp-heading-reveal{display:block}
+.lp-philosophy-burst{display:block}
+.lp-philosophy{position:relative;max-width:none;min-height:0;padding:0;margin-inline:calc(-1 * var(--frame));overflow:clip}
+.lp-philosophy-stage{position:relative;padding:clamp(100px,15svh,150px) 24px 0;display:flex;flex-direction:column;align-items:center}
+.lp-philosophy-stage h2{width:min(100%,780px);margin:0 0 30px}
+.lp-philosophy-details{width:min(100%,600px)}
+.lp-burst-line{display:block;white-space:nowrap;perspective:500px}
+.lp-burst-letter{display:inline-block;will-change:transform}
+.lp-burst-space{width:.25em}
+@media(max-width:560px){.lp-philosophy{margin-inline:-10px}.lp-philosophy h2{font-size:clamp(28px,7.6vw,42px)}}
+@media(prefers-reduced-motion:reduce){.lp-philosophy-stage{padding-top:110px}}
+
+
+/* Surface joins share the color of the panel beneath each cutout. */
+.lp-shaped { position: relative; border-radius: 0 }
+.lp-hero { border-radius: var(--radius) var(--radius) 0 0 }
+.lp-hero .lp-landscape { mask-image: linear-gradient(#000 95.5%, transparent) }
+.lp-corners svg { overflow: visible; stroke: var(--canvas); stroke-width: 2 }
+.lp-overview .lp-corners-bottom svg { stroke: var(--paper) }
+.lp-manifesto { text-align: center; max-width: 900px; margin: auto; padding-bottom: clamp(80px, 9vw, 120px) }
+.lp-manifesto-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .16em }
+.lp-manifesto h2 { margin: 54px auto 24px; font-size: clamp(38px, 4vw, 60px) }
+.lp-manifesto p:first-of-type { font-size: clamp(24px, 2.65vw, 38px); letter-spacing: -.045em; line-height: 1.3; color: var(--ink) }
+.lp-manifesto p:last-child { max-width: 540px; margin: 28px auto 0 }
+.lp-overview, .lp-stories { padding: max(80px, 5vw) var(--gutter) }
+.lp-overview { background: var(--ink); color: var(--paper) }
+.lp-overview em, .lp-final em, .lp-final a.lp-text-link:hover { color: var(--sun) }
+.lp-overview-heading { display: flex }
+.lp-overview-heading p, .lp-final p { color: var(--faint) }
+.lp-story-intro h2 { font-size: clamp(42px, 4.25vw, 66px); margin-top: 0 }
+.lp-accent-room { width: 110px; height: auto; margin-top: clamp(30px, 5vw, 72px) }
+.lp-story-image { grid-column: 1 / -1; border-radius: 12px; overflow: hidden; mix-blend-mode: multiply }
+.lp-story-image img { width: 100%; height: clamp(200px, 28vw, 380px); object-fit: cover }
+.lp-feature-copy h3 { margin-bottom: 12px }
+.lp-feature-copy p { font-size: 14px; line-height: 1.65 }
+.lp-pattern-motion > * { width: 100%; height: 100% }
+@keyframes lp-pattern-level-drift {
+  from { transform: scale(1.1) translate3d(-2%,0,0) }
+  to { transform: scale(1.1) translate3d(2%,0,0) }
+}
+.lp-faq-question { font-family: var(--font-body); letter-spacing: -.025em }
+.lp-faq-icon { border-color: var(--muted) }
+.lp-philosophy { text-align: center }
+.lp-guide { margin: 30px auto 0; max-width: var(--panel) }
+.lp-guide summary {
+  width: fit-content; display: flex; align-items: center; gap: 24px; margin: auto;
+  padding: 5px 5px 5px 22px; border-radius: 40px; background: var(--paper);
+  cursor: pointer; font-weight: 500; font-size: 14px;
+}
+.lp-guide summary::-webkit-details-marker { display: none }
+.lp-guide summary svg { width: 38px; height: 38px; padding: 9px; border-radius: 50%; background: var(--sun); transition: transform .35s }
+.lp-guide[open] summary svg { transform: rotate(-90deg) }
+.lp-guide[open] summary { margin-bottom: 0; border-radius: 22px 22px 0 0 }
+.lp-guide .lp-setup { padding-block: var(--gutter); overflow: visible }
+.lp-closing-flare { z-index: 4 }
+.lp-final {
+  isolation: isolate; min-height: max(700px,100svh); color: var(--paper); background: var(--ink);
+}
+.lp-final::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #17171047, #171710bd 48%, #17171047);
+}
+.lp-final-copy { max-width: min(68%, 800px); z-index: 4 }
+.lp-final-copy h2 { font-size: clamp(42px, 4.4vw, 68px) }
+.lp-final .lp-hero-actions { gap: 12px 25px }
+.lp-home-footer {
+  --footer-paper: #ebe6dc;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  z-index: 4;
+  overflow: visible;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent; margin-top: -90px; padding-top: clamp(115px, 9vw, 145px); border-radius: 0;
+}
+.lp-home-footer::before {
+  content: ''; position: absolute; inset: 89px 0 0; border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--footer-paper); z-index: -1; pointer-events: none;
+}
+@media (max-width: 900px) {
+  .lp-stories { grid-template-columns: minmax(0, 1fr) }
+  .lp-story-intro { padding-right: 0 }
+  .lp-story-intro p { max-width: 480px }
+  .lp-accent-room { width: 85px; margin-top: 28px }
+  .lp-final { padding-inline: 24px; min-height: max(630px, 100svh) }
+  .lp-final-copy { max-width: 86% }
+  .lp-final-flow .lp-final-thread { opacity: .6 }
+}
+@media (max-width: 560px) {
+  .lp-hero-thread { height: 100px }
+  .lp-overview { padding-top: 56px }
+  .lp-stories { padding-bottom: 56px }
+  .lp-feature-copy p { font-size: 13px; line-height: 1.55 }
+  .lp-story-image img { object-position: 40% center }
+  .lp-faq { padding-inline: 16px }
+  .lp-faq-intro { padding-right: 10px }
+  .lp-faq-answer p { padding-right: 4px }
+  .lp-home-footer { margin-top: -65px; padding-top: 80px }
+  .lp-home-footer::before { top: 64px }
+  .lp-footer-edge { height: 65px }
+  .lp-final-copy { max-width: 100% }
+  .lp-final .lp-button { padding-left: 14px; padding-right: 48px }
+  .lp-final-copy h2 { font-size: clamp(34px, 9vw, 46px) }
+  .lp-final-flow .lp-final-thread { opacity: .85 }
+}
+
+.lp-narrow-route { display: none }
+@media (max-width: 900px) {
+  .lp-wide-route { display: none }
+  .lp-narrow-route { display: block }
+}
+.lp-final { background: radial-gradient(ellipse at 75% 115%, var(--accent), transparent 58%), var(--ink) }
+.lp-manifesto p strong { font-weight: 500 }
+@media (prefers-reduced-motion: reduce) {
+  .lp-pattern-motion { transform: scale(1.08); will-change: auto }
+  .lp-manifesto p:first-of-type { text-wrap: balance }
+}
+
+
+/* The SVG's paper extends up through the shoulder and behind the links. */
+.lp-footer-links { margin-left: var(--gutter) }
+.lp-footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-right: var(--gutter); gap: 32px; font-size: 13px; color: var(--muted);
+}
+.lp-footer-bottom a { display: flex; align-items: center; min-height: 44px }
+.lp-home-footer .lp-wordmark {
+  margin: 6cqw auto 3.5cqw; font-size: 10.5cqw; gap: 1.6cqw;
+  letter-spacing: -.055em; line-height: 1; justify-content: center; width: 92%;
+}
+.lp-home-footer .lp-wordmark img { width: 10cqw; height: auto; margin-top: -2cqw }
+/* Keep the 4600 x 2600 ink area at its original aspect ratio. The upper
+   blank rows and 35-unit export margin are outside this window. */
+.lp-footer-art {
+  width: 100%; position: relative; overflow: hidden; aspect-ratio: 4600/2600;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.lp-footer-art img {
+  position: absolute; max-width: none; width: calc(100% * 4670 / 4600);
+  bottom: calc(-100% * 35 / 2600); left: calc(-100% * 35 / 4600);
+}
+@container (max-width: 880px) {
+  .lp-footer-links, .lp-footer-bottom { width: 100%; margin-inline: var(--gutter); justify-content: space-between }
+  .lp-footer-bottom { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); gap: 8px; font-size: 12px }
+  .lp-home-footer .lp-wordmark { margin-block: 9cqw 6cqw }
+}

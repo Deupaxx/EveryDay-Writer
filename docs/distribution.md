@@ -4,7 +4,7 @@ Everyday Writer is a skill system, not an app. Distribution should make the exis
 
 ## A. Developer Install
 
-Use this if you are comfortable with a terminal, VS Code, Codex local skills, Claude Code, or npm.
+For this version, run `node bin/install.js install` from the repository root. Use `install:claude` for Claude Code. The same commands accept `--vault` and support `uninstall` and `uninstall:claude`. The registry may lag the checkout. Check `npx everyday-writer --version` before using these npm examples with version 0.3.0 or later.
 
 ```bash
 npx everyday-writer install
@@ -69,14 +69,16 @@ Then the beginner install flow is:
 
 1. Download or receive `everyday-writer-claude-skill.zip`.
 2. Open Claude.
-3. Go to **Customize > Skills**.
+3. Choose **Plugins → Add → Upload plugin** or use **Customize → Skills** if shown. [Claude upload guide](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 4. Upload the ZIP.
 5. Enable **Everyday Writer**.
 6. Start with `/ew`, or just ask Claude for writing help.
 
-The ZIP contains the same EW instructions: the root dispatcher as `skill.md`, core rules including `core/obsidian-workspace.md`, onboarding, voice resolver, sub-skills including `skills/workspace/SKILL.md`, the reference-folder redirect note, and supporting assets. It does not contain local voice profiles, tests, development files, private resources, `node_modules`, `.git`, or `dist`. Filesystem workspace behavior applies only where the runtime provides local file access; Claude.ai Cowork remains memory-based and never claims to have written an Obsidian vault.
+The ZIP contains the same EW instructions: the root dispatcher as `ew/SKILL.md`, core rules including `core/obsidian-workspace.md`, onboarding, voice resolver, sub-skills including `skills/workspace/SKILL.md`, the reference-folder redirect note, and supporting assets. It does not contain local voice profiles, tests, development files, private resources, `node_modules`, `.git`, or `dist`. Filesystem workspace behavior applies only where the runtime provides local file access; Claude.ai Cowork remains memory-based and never claims to have written an Obsidian vault.
 
 ## Storage and second-brain behavior
+
+Use `/ew:workspace` in Claude Code or `$ew:workspace` in Codex with `status`, `connect <vault>`, `disconnect` or `migrate <vault>`. Migration copies the complete selected managed workspace to an empty destination or one containing only identical files. Resolve conflicts before retrying. Keep a backup and check who can access the vault before connecting.
 
 The optional connected layout is `<vault>/Everyday Writer/`, containing a home note, active voice pointer, Markdown voice trees, and `writing/<Readable Topic Name>/` projects. Each topic has a stable hub, project brief, decision log, open questions, idea box, and `Drafts`, `Notes`, `Sources`, and `Published` folders. Artifacts use `YYYY-MM-DD - Descriptive Title.md` names with numbered collision suffixes. Full vault-root wiki links connect artifacts and hubs so Obsidian derives genuine backlinks.
 

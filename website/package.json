@@ -1,0 +1,34 @@
+{
+  "name": "everyday-writer-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/downloads.mjs",
+    "prebuild": "node scripts/downloads.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "lint": "tsc --noEmit",
+    "build": "npm run lint && vite build && node prerender.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:geometry": "node --experimental-strip-types scripts/check-workflow-geometry.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5.2.0",
+    "@fontsource/be-vietnam-pro": "^5.2.0",
+    "lenis": "1.3.27",
+    "lucide-react": "^0.546.0",
+    "motion": "12.35.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tabbied": "0.10.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.2.1",
+    "@types/node": "^22.14.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.4",
+    "tailwindcss": "4.2.1",
+    "typescript": "~5.8.2",
+    "vite": "6.4.6"
+  }
+}

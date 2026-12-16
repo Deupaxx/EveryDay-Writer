@@ -154,8 +154,9 @@ def search(root, query):
     matches = []
     visited = 0
     skipped = 0
+    unreadable = 0
     def walk(parent, prefix):
-        nonlocal visited, skipped
+        nonlocal visited, skipped, unreadable
         with os.scandir(parent) as entries:
             for entry in entries:
                 visited += 1
@@ -180,6 +181,10 @@ def search(root, query):
                     except OverflowError:
                         skipped += 1
                         continue
+                    except (ValueError, OSError):
+                        # An inaccessible, changed or non-UTF-8 file must not hide other matches.
+                        unreadable += 1
+                        continue
                     hit = query.search(text)
                     if hit:
                         matches.append({"id": id_, "excerpt": text[max(0,hit.start()-100):hit.end()+100]})
@@ -187,7 +192,8 @@ def search(root, query):
                             return True
         return False
     truncated = walk(root, "")
-    return {"matches": matches, "truncated": truncated, "skippedOversized": skipped}
+    return {"matches": matches, "truncated": truncated, "skippedOversized": skipped,
+            "skippedUnreadable": unreadable}
 
 
 def operate(request):

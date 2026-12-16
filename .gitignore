@@ -1,4 +1,15 @@
 drafts/
+/ew-integration/
+/EW Book Test */
+/EW Trial - */
+/output/
+/website/public/downloads/
+/Everyday Writer 2.md
+/docs/chapter-resume-plan.md
+__pycache__/
+.env
+.env.*
+!.env.example
 dist/
 node_modules/
 resources/Untitled document*.md

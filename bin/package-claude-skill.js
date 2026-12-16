@@ -13,7 +13,8 @@ const CHECK_ONLY = process.argv.includes('--check');
 const CRC_TABLE = makeCrcTable();
 
 const REQUIRED_FILES = [
-  'skill.md',
+  'LICENSE',
+  'SKILL.md',
   'README.md',
   'core/anti-ai-rules.md',
   'core/obsidian-workspace.md',
@@ -37,7 +38,7 @@ function main() {
     console.log('Claude custom-skill ZIP created:');
     console.log('  ' + path.relative(ROOT, ZIP_PATH).split(path.sep).join('/'));
     console.log('');
-    console.log('Upload it in Claude: Customize > Skills > Upload, then enable Everyday Writer.');
+    console.log('Upload it in Claude: Plugins > Add > Upload plugin, then enable Everyday Writer.');
     console.log('');
   }
 }
@@ -45,15 +46,16 @@ function main() {
 function preparePackageSource() {
   resetDir(PACKAGE_ROOT);
 
-  copyFile('SKILL.md', path.join(PACKAGE_ROOT, 'skill.md'));
-  copyDir('core', path.join(PACKAGE_ROOT, 'core'));
-  copyDir('onboarding', path.join(PACKAGE_ROOT, 'onboarding'));
-  copyDir('skills', path.join(PACKAGE_ROOT, 'skills'));
-  copyFile(
-    'references/DROP-MD-FILES-HERE.md',
-    path.join(PACKAGE_ROOT, 'references', 'DROP-MD-FILES-HERE.md')
-  );
-  copyDir('assets', path.join(PACKAGE_ROOT, 'assets'));
+  for (const file of [...require('../package.json').files, 'LICENSE']) {
+    if (!/^(SKILL\.md$|LICENSE$|(?:core|onboarding|skills|references|assets)\/)/.test(file)) continue;
+    const source = path.join(ROOT, file);
+    if (!fs.lstatSync(source).isFile() || !samePath(fs.realpathSync(source), source)) {
+      fail('Expected an ordinary public file: ' + file);
+    }
+    const target = path.join(PACKAGE_ROOT, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(source, target);
+  }
   fs.writeFileSync(path.join(PACKAGE_ROOT, 'README.md'), packageReadme(), 'utf8');
 }
 
@@ -64,17 +66,17 @@ function verifyPackageSource() {
     }
   }
 
-  const skillText = fs.readFileSync(path.join(PACKAGE_ROOT, 'skill.md'), 'utf8');
+  const skillText = fs.readFileSync(path.join(PACKAGE_ROOT, 'SKILL.md'), 'utf8');
   if (!skillText.startsWith('---\n') && !skillText.startsWith('---\r\n')) {
-    fail('skill.md is missing YAML frontmatter.');
+    fail('SKILL.md is missing YAML frontmatter.');
   }
 
   const end = skillText.indexOf('\n---', 4);
-  if (end === -1) fail('skill.md frontmatter is not closed.');
+  if (end === -1) fail('SKILL.md frontmatter is not closed.');
 
   const frontmatter = skillText.slice(4, end);
-  if (!/^name:\s*\S+/m.test(frontmatter)) fail('skill.md frontmatter is missing name.');
-  if (!/^description:/m.test(frontmatter)) fail('skill.md frontmatter is missing description.');
+  if (!/^name:\s*\S+/m.test(frontmatter)) fail('SKILL.md frontmatter is missing name.');
+  if (!/^description:/m.test(frontmatter)) fail('SKILL.md frontmatter is missing description.');
 
   const forbidden = collectFiles(PACKAGE_ROOT).filter((file) => {
     const rel = path.relative(PACKAGE_ROOT, file).split(path.sep).join('/');
@@ -95,48 +97,6 @@ function verifyPackageSource() {
         forbidden.map((file) => path.relative(PACKAGE_ROOT, file)).join(', ')
     );
   }
-}
-
-function copyDir(srcRel, destAbs) {
-  const srcAbs = path.join(ROOT, srcRel);
-  if (!fs.existsSync(srcAbs)) return;
-
-  for (const entry of fs.readdirSync(srcAbs, { withFileTypes: true })) {
-    const childSrc = path.join(srcAbs, entry.name);
-    const childDest = path.join(destAbs, entry.name);
-    if (shouldSkip(childSrc)) continue;
-
-    if (entry.isDirectory()) {
-      copyDir(path.relative(ROOT, childSrc), childDest);
-    } else if (entry.isFile()) {
-      fs.mkdirSync(path.dirname(childDest), { recursive: true });
-      fs.copyFileSync(childSrc, childDest);
-    }
-  }
-}
-
-function copyFile(srcRel, destAbs) {
-  const srcAbs = path.join(ROOT, srcRel);
-  fs.mkdirSync(path.dirname(destAbs), { recursive: true });
-  fs.copyFileSync(srcAbs, destAbs);
-}
-
-function shouldSkip(absPath) {
-  const rel = path.relative(ROOT, absPath).split(path.sep).join('/');
-  const base = path.basename(absPath);
-  return (
-    rel === '.git' ||
-    rel.startsWith('.git/') ||
-    rel === 'node_modules' ||
-    rel.startsWith('node_modules/') ||
-    rel === 'dist' ||
-    rel.startsWith('dist/') ||
-    rel === '.everyday-writer' ||
-    rel.startsWith('.everyday-writer/') ||
-    rel === 'voices' ||
-    rel.startsWith('voices/') ||
-    /^Untitled document.*\.md$/i.test(base)
-  );
 }
 
 function resetDir(absDir, repositoryRoot, stagingRoot) {
@@ -212,7 +172,7 @@ function writeZip(sourceDir, zipPath) {
   let offset = 0;
 
   for (const file of files) {
-    const rel = PACKAGE_NAME + '/' + path.relative(sourceDir, file).split(path.sep).join('/');
+    const rel = 'ew/' + path.relative(sourceDir, file).split(path.sep).join('/');
     const name = Buffer.from(rel, 'utf8');
     const data = fs.readFileSync(file);
     const stat = fs.statSync(file);
@@ -310,14 +270,14 @@ This ZIP installs Everyday Writer as a Claude custom skill.
 ## Install
 
 1. Open Claude.
-2. Go to Customize > Skills.
+2. Choose Plugins > Add > Upload plugin, or use Customize > Skills if shown.
 3. Upload this ZIP.
 4. Enable Everyday Writer.
 5. Start with /ew, or ask naturally for writing help.
 
 ## What is included
 
-- skill.md: the Everyday Writer dispatcher
+- SKILL.md: the Everyday Writer dispatcher
 - core/: writing rules, runtime contract, workspace resolver, and voice resolver
 - onboarding/: first-run voice setup
 - skills/: the writing sub-skills plus voice and local-workspace management

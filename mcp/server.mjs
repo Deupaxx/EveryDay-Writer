@@ -43,9 +43,11 @@ export function createServer({ voiceTemplate, illustrationGuide, writingFiles, m
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     }, async ({ id, offset }) => {
       const { text: note, version } = workspace.snapshot(id);
+      // Keep supplementary characters intact at page boundaries.
+      const characters = Array.from(note);
       return { content: [{ type: 'text', text: JSON.stringify({
-        id, offset, version, text: note.slice(offset, offset + 6000),
-        nextOffset: offset + 6000 < note.length ? offset + 6000 : null
+        id, offset, version, text: characters.slice(offset, offset + 6000).join(''),
+        nextOffset: offset + 6000 < characters.length ? offset + 6000 : null
       }) }] };
     });
 

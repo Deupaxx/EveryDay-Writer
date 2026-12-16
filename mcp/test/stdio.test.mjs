@@ -40,7 +40,7 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     assert.equal(statistics.inputSchema.properties.text.maxLength, 40);
     assert.deepEqual(statistics.outputSchema.required.sort(), ['characters', 'words']);
     const count = args => client.callTool({ name: 'document_statistics', arguments: args });
-    for (const [text, words, characters] of [['', 0, 0], ['A café.\r\n🌱', 2, 10]]) {
+    for (const [text, words, characters] of [['', 0, 0], ['A quiet morning.', 3, 16], ['A café.\r\n🌱', 2, 10]]) {
       const result = await count({ text });
       assert.deepEqual(result.structuredContent, { words, characters });
       assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
