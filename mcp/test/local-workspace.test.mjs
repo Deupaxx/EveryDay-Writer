@@ -80,7 +80,9 @@ test('opt-in workspace reads and searches stay within the configured folder', { 
   fs.mkdirSync(path.join(root, 'Drafts'));
   fs.writeFileSync(path.join(root, 'Drafts', 'Chapter One.md'), 'A lantern glowed beside the river.');
   fs.writeFileSync(path.join(root, 'large.md'), 'x'.repeat(100001));
-  fs.writeFileSync(path.join(root, 'long.md'), 'a'.repeat(6500));
+  const longNote = 'a'.repeat(5999) + '🌱' + 'b'.repeat(500);
+  fs.writeFileSync(path.join(root, 'long.md'), longNote);
+  fs.writeFileSync(path.join(root, 'bad-encoding.md'), Buffer.from([0xff, 0xff]));
   fs.writeFileSync(path.join(parent, 'private.md'), 'PRIVATE SECRET');
   try { fs.symlinkSync(path.join(parent, 'private.md'), path.join(root, 'link.md'), 'file'); } catch (error) {
     if (!['EPERM', 'EACCES', 'ENOSYS'].includes(error.code)) throw error;
@@ -99,13 +101,17 @@ test('opt-in workspace reads and searches stay within the configured folder', { 
   const read = await call('read_workspace_note', { id: 'Drafts/Chapter One.md' });
   assert.match(JSON.parse(read.content[0].text).text, /lantern/);
   const page = JSON.parse((await call('read_workspace_note', { id: 'long.md' })).content[0].text);
-  assert.equal(page.text.length, 6000);
+  assert.equal(Array.from(page.text).length, 6000);
+  assert.ok(page.text.endsWith('🌱'));
   assert.equal(page.nextOffset, 6000);
   const lastPage = JSON.parse((await call('read_workspace_note', { id: 'long.md', offset: page.nextOffset })).content[0].text);
   assert.equal(lastPage.text.length, 500);
   assert.equal(lastPage.nextOffset, null);
+  assert.equal(page.text + lastPage.text, longNote);
   const search = JSON.parse((await call('search_workspace_notes', { query: 'lantern' })).content[0].text);
   assert.equal(search.matches[0].id, 'Drafts/Chapter One.md');
+  assert.equal(search.skippedOversized, 1);
+  assert.equal(search.skippedUnreadable, 1);
   for (const id of ['../private.md', 'link.md', 'large.md', '.obsidian/config.md', 'Drafts /Chapter One.md', 'file.md:secret.md', path.join(parent, 'private.md')]) {
     assert.equal((await call('read_workspace_note', { id })).isError, true, id);
   }

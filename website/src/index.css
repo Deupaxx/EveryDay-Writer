@@ -1,0 +1,64 @@
+@import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/latin-500.css";
+@import "./components/landing.css";
+@import "./components/flow.css";
+@import "./components/workflow-diagram.css";
+
+@font-face {
+  font-family: Newsreader;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Newsreader;
+  font-display: swap;
+  font-style: italic;
+  font-weight: 200 800;
+  src: url("@fontsource-variable/newsreader/files/newsreader-latin-standard-italic.woff2") format("woff2");
+}
+
+@theme {
+  --font-display: Newsreader, Georgia, serif;
+  --font-body: "Be Vietnam Pro", Arial, sans-serif;
+}
+
+:root {
+  --ink: #1f201b;
+  --muted: #55554c;
+  --paper: #faf8f2;
+  --canvas: #eae9e1;
+  --rule: #cecbbf;
+  --accent: #af4018;
+  --sun: #ff8045;
+  --faint: #d3d4c8;
+  --ease-luxury: cubic-bezier(.23, 1, .32, 1);
+  --frame: clamp(14px, 3vw, 48px);
+  --top: 20px;
+  --panel: 1440px;
+  --radius: 22px;
+  --gutter: clamp(28px, 5vw, 75px);
+  --space: clamp(74px, 8.8vw, 136px);
+  --gap: 16px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  --join: #ded7c8;
+  --apricot: #ffc49d;
+  --ochre: #ebcd97;
+  --shell: #eee3cf;
+  scroll-padding-top: 90px;
+}
+
+::selection { color: var(--ink); background: var(--sun) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+button { cursor: pointer }
+[hidden] { display: none !important }
+@media (max-width: 560px) {
+  :root { --frame: 10px; --top: 10px; --radius: 16px; --gutter: 21px; --gap: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  *, *::before, *::after { transition: none !important; animation: none !important }
+}

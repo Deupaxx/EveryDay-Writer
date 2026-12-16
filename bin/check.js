@@ -381,8 +381,18 @@ requiredWorkspaceRules.push(
   {
     rel: 'README.md',
     fragments: [
-      'one workspace management skill',
-      '| `/ew:workspace` |',
+      '```mermaid',
+      'node bin/install.js install',
+      '/plugin install ew@everyday-writer',
+      'docs/distribution.md#storage-and-second-brain-behavior',
+      '/main/mcp/README.md',
+    ],
+  },
+  {
+    rel: 'docs/distribution.md',
+    fragments: [
+      '## Storage and second-brain behavior',
+      '`/ew:workspace`',
       'Migration copies the complete selected managed workspace',
     ],
   },
@@ -641,7 +651,18 @@ const publicResources = [
   'resources/General Writing Commandments_ The Foundation of Clarity.md',
   'resources/General Writing Directives_ The Laws of Construction.md',
 ];
+for (const file of files) {
+  if (!packageFiles.includes(file)) errors.push('Missing public skill in package.json: ' + file);
+}
 for (const entry of packageFiles) {
+  if (entry.startsWith('!')) continue;
+  if (!exists(entry) || !fs.lstatSync(path.join(ROOT, entry)).isFile() ||
+      entry.split('/').includes('..') || path.isAbsolute(entry)) {
+    errors.push('Expected an explicit public file in package.json: ' + entry);
+  }
+  if (entry.startsWith('resources/') && !publicResources.includes(entry)) {
+    errors.push('Unexpected resource in package.json: ' + entry);
+  }
   const normalized = entry.replace(/\\/g, '/');
   if (
     normalized === 'resources/' ||

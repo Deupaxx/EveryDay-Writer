@@ -577,7 +577,23 @@ function buildStagedInstall(parent, target, files, dest) {
   const stage = path.join(parent, '.ew-install-stage-' + target + '-' + nonce());
   fs.mkdirSync(stage);
   try {
-    for (const item of files) copyRecursive(path.join(PACKAGE_ROOT, item), path.join(stage, item));
+    // Match the npm inventory even when installing from a checkout containing private files.
+    for (const item of pkg.files) {
+      const parts = item.split('/');
+      if (!files.includes(parts[0])) continue;
+      let source = PACKAGE_ROOT;
+      let targetDir = stage;
+      for (const part of parts.slice(0, -1)) {
+        source = path.join(source, part);
+        const dir = fs.lstatSync(source);
+        if (!dir.isDirectory() || dir.isSymbolicLink()) throw new Error('Invalid package directory: ' + source);
+        targetDir = path.join(targetDir, part);
+        fs.mkdirSync(targetDir, { recursive: true });
+      }
+      const file = path.join(PACKAGE_ROOT, item);
+      if (!fs.lstatSync(file).isFile()) throw new Error('Invalid package file: ' + file);
+      fs.copyFileSync(file, path.join(stage, item), fs.constants.COPYFILE_EXCL);
+    }
     fs.writeFileSync(path.join(stage, INSTALL_RECEIPT), JSON.stringify(receiptFor(target, dest), null, 2) + '\n', { encoding: 'utf8', flag: 'wx', mode: 0o600 });
     validateReceipt(stage, target, dest);
     if (!lstatIfExists(path.join(stage, 'SKILL.md'))) throw new Error('Staged install is incomplete: SKILL.md is missing.');

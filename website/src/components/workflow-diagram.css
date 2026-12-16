@@ -1,0 +1,153 @@
+/* Shared surface color is essential: cards, hub and measured ribbons merge. */
+.lp-workflow-flow {
+  --workflow-surface: var(--join);
+  --workflow-ink: var(--ink);
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.lp-overview.lp-workflow-overview { padding-bottom: 0; }
+.lp-workflow-frame { container: ew-workflow / inline-size; width: 100%; max-width: 1200px; margin: 56px auto 0; }
+.lp-workflow-figure { margin: 0; padding-bottom: 128px; }
+.lp-workflow-connections { position: absolute; inset: 0; display: block; width: 100%; height: 100%; z-index: 5; overflow: visible; fill: var(--workflow-surface); pointer-events: none; }
+.lp-workflow-stage {
+  --workflow-layout: phone;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  row-gap: 24px;
+  padding-block: 24px;
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+}
+.lp-workflow-hub {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 144px;
+  height: 144px;
+  margin-bottom: 16px;
+  background: transparent;
+  border-radius: 24px;
+  position: relative;
+}
+.lp-workflow-hub-shape { position: absolute; inset: 0; display: block; width: 100%; height: 100%; fill: var(--workflow-surface); pointer-events: none; }
+.lp-workflow-hub img { display: block; position: relative; width: 88px; height: 88px; object-fit: contain; }
+.lp-workflow-card {
+  grid-column: 2;
+  min-width: 0;
+  min-height: 224px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  background: var(--workflow-surface);
+  color: var(--workflow-ink);
+  border-radius: 24px;
+  overflow: visible;
+}
+.lp-workflow-card-heading { display: flex; flex-wrap: wrap; align-items: start; gap: 10px; }
+.lp .lp-workflow-card h3 { flex: 1 1 160px; margin: 0; font-size: 21px; font-weight: 500; line-height: 1.15; letter-spacing: -.04em; overflow-wrap: normal; }
+.lp-workflow-route-anchor { display: block; width: 1px; height: 1px; margin: 4px 0 0 48px; }
+/* Container queries select both the HTML topology and the geometry's mode. */
+@container ew-workflow (min-width: 600px) {
+  .lp-workflow-figure { padding-bottom: 96px; }
+  .lp-workflow-stage { --workflow-layout: tablet; grid-template-columns: minmax(0,1fr) 64px minmax(0,1fr); row-gap: 32px; }
+  .lp-workflow-hub { width: 160px; height: 160px; margin-bottom: 8px; }
+  .lp-workflow-hub img { width: 96px; height: 96px; }
+  .lp-workflow-card { padding: 24px; }
+  .lp .lp-workflow-card h3 { font-size: 22px; }
+  .lp-workflow-card--outline,.lp-workflow-card--voice,.lp-workflow-card--length { grid-column: 1; }
+  .lp-workflow-card--audit,.lp-workflow-card--formats,.lp-workflow-card--illustration { grid-column: 3; }
+  .lp-workflow-card--outline,.lp-workflow-card--audit { grid-row: 2; }
+  .lp-workflow-card--voice,.lp-workflow-card--formats { grid-row: 3; }
+  .lp-workflow-card--length,.lp-workflow-card--illustration { grid-row: 4; }
+  .lp-workflow-route-anchor { margin-left: 0; }
+}
+@container ew-workflow (min-width: 1000px) {
+  .lp-workflow-stage {
+    --workflow-layout: desktop;
+    --workflow-hub-size: clamp(160px,16cqw,192px);
+    --workflow-gutter: clamp(64px,11.333333cqw,136px);
+    grid-template-columns: minmax(0,1fr) var(--workflow-hub-size) minmax(0,1fr);
+    column-gap: var(--workflow-gutter);
+    row-gap: 18px;
+    padding: 24px;
+  }
+  .lp-workflow-hub { grid-column: 2; grid-row: 2; align-self: center; width: var(--workflow-hub-size); height: var(--workflow-hub-size); margin: 0; }
+  .lp-workflow-hub img { width: clamp(96px,9.333333cqw,112px); height: clamp(96px,9.333333cqw,112px); }
+  .lp-workflow-card { min-height: 0; padding: 15px 17px; display: flex; flex-direction: column; gap: 12px; }
+  .lp-workflow-card-copy { min-width: 0; }
+  .lp-workflow-card--outline, .lp-workflow-card--voice, .lp-workflow-card--length { border-radius: 30px 24px 24px 12px; }
+  .lp-workflow-card--audit, .lp-workflow-card--formats, .lp-workflow-card--illustration { border-radius: 24px 12px 30px 24px; }
+  .lp .lp-workflow-card h3 { font-size: 18px; flex-basis: 150px; }
+  .lp-workflow-card--audit { margin-top: 26px; }
+  .lp-workflow-card--length { margin-left: 28px; }
+  .lp-workflow-card--illustration { margin-right: 42px; margin-top: 14px; }
+  .lp-workflow-card--outline,.lp-workflow-card--audit { grid-row: 1; }
+  .lp-workflow-card--voice,.lp-workflow-card--formats { grid-row: 2; }
+  .lp-workflow-card--length,.lp-workflow-card--illustration { grid-row: 3; }
+  .lp-workflow-route-anchor { margin-left: 24px; }
+}
+
+.lp-overview.lp-workflow-overview .lp-overview-heading { flex-direction: column; align-items: center; gap: 0; text-align: center; }
+.lp-overview.lp-workflow-overview .lp-overview-heading h2 { font-size: clamp(38px, 4vw, 60px); line-height: 1.05; margin: 12px 0 18px; }
+.lp-overview.lp-workflow-overview .lp-overview-heading > p { max-width: 520px; margin: 0; }
+.lp-workflow-frame { margin-top: 32px; }
+
+.lp-stories.lp-stories--workflow-entry { --workflow-story-layout: split; }
+@media (max-width:900px) {
+  .lp-stories.lp-stories--workflow-entry { --workflow-story-layout: stacked; padding-top: calc(clamp(40px,5.5vw,80px) + 48px); row-gap: 32px; }
+  .lp-stories--workflow-entry > .lp-feature-track { margin-top: 40px; }
+}
+@media (max-width:560px) {
+  .lp-overview.lp-workflow-overview { padding-left: 16px; padding-right: 16px; }
+  .lp-workflow-frame { margin-top: 36px; }
+}
+
+/* Keep the diagram concise; detailed explanations live in the FAQ. */
+.lp-workflow-card { min-height: 0; padding: 12px; gap: 8px; }
+
+
+.lp-workflow-art {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  background: var(--shell);
+  padding: 5px;
+  gap: 5px;
+  flex: 1;
+  border-radius: 12px;
+  min-height: 92px;
+}
+.lp-workflow-crop { position: relative; overflow: hidden; border-radius: 8px; min-height: 70px }
+.lp-workflow-art-photo {
+  position: absolute; width: 100%; height: 100%;
+  object-fit: cover; object-position: 35% center; border-radius: 8px;
+}
+.lp-workflow-card--audit .lp-workflow-art-photo { object-position: 87% center }
+.lp-workflow-card--voice .lp-workflow-art-photo { object-position: 53% center }
+.lp-workflow-card--formats .lp-workflow-art-photo { object-position: 0% center }
+.lp-workflow-card--length .lp-workflow-art-photo { object-position: 99% center }
+.lp-workflow-card--illustration .lp-workflow-art-photo { object-position: 80% center }
+.lp-workflow-card:is(.lp-workflow-card--outline,.lp-workflow-card--illustration) .lp-workflow-art { background: var(--apricot) }
+.lp-workflow-card:is(.lp-workflow-card--voice,.lp-workflow-card--length) .lp-workflow-art { background: var(--ochre) }
+.lp-workflow-art-detail {
+  display: flex; justify-content: center; flex-direction: column; gap: 3px;
+  padding: 8px 12px; border-radius: 8px; background: var(--paper);
+  font-size: 12px; line-height: 1.45;
+}
+.lp-workflow-art-detail span + span { padding-top: 3px; border-top: 1px solid var(--rule) }
+.lp-workflow-art-detail span:first-child { color: var(--accent); font-weight: 500 }
+.lp .lp-workflow-card h3 { font-size: clamp(22px, 2vw, 27px); margin: 5px 4px 0 }
+.lp-workflow-card--outline { --crop: 32% 90% }
+.lp-workflow-card--audit { --crop: 87% 94% }
+.lp-workflow-card--voice { --crop: 55% 100% }
+.lp-workflow-card--formats { --crop: 0% 70% }
+.lp-workflow-card--length { --crop: 8% 92% }
+.lp-workflow-card--illustration { --crop: 92% 68% }
+@container ew-workflow (max-width: 599px) {
+  .lp-workflow-art { grid-template-columns: 1fr }
+  .lp-workflow-crop { height: 65px; min-height: 0 }
+  .lp-workflow-art-photo { transform: scale(2.4); transform-origin: var(--crop) }
+}

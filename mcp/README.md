@@ -2,18 +2,24 @@
 
 ## Install the preview tarball
 
-Open a successful [Local MCP checks run](https://github.com/Deupaxx/EveryDay-Writer/actions/workflows/mcp.yml) that includes the `mcpfs` job. Download `everyday-writer-mcp-preview` from the run’s Artifacts section and unzip it to obtain the `.tgz` file. GitHub requires sign-in to download workflow artifacts.
+Download `everyday-writer-mcp.tgz` from the website’s **Get started** section. Alternatively, download the preview artifact from a successful [Local MCP checks run](https://github.com/Deupaxx/EveryDay-Writer/actions/workflows/mcp.yml) and substitute its versioned filename below. [Install from source](#set-up-from-this-checkout) if you already have the repository.
 
 Use Node.js 20 or newer. In a folder where you want to keep the server, install the supplied tarball by its local path. For example, with the file in the current folder, run:
 
 ```sh
-npm install --ignore-scripts ./everyday-writer-mcp-0.1.0-dev.0.tgz
+npm install --ignore-scripts ./everyday-writer-mcp.tgz
 ```
 
 Configure your MCP client to launch Node over stdio with the absolute path to `node_modules/everyday-writer-mcp/mcp/stdio.mjs` as its sole argument. For Codex on Windows, run this from the installation folder:
 
 ```powershell
 codex mcp add everyday-writer -- node (Resolve-Path .\node_modules\everyday-writer-mcp\mcp\stdio.mjs).Path
+```
+
+On macOS or Linux, use this command from the installation folder.
+
+```sh
+codex mcp add everyday-writer -- node "$PWD/node_modules/everyday-writer-mcp/mcp/stdio.mjs"
 ```
 
 Reload the connection and ask to count the words in “A quiet morning.” The expected count is three. Add a workspace grant for chapter lookup or saves as described below.
@@ -24,7 +30,7 @@ Maintainers can run `npm run test:preview --prefix mcp` from the checkout. It bu
 
 Set `EW_WORKSPACE_READ` to the absolute path of a directory before starting the local stdio server to grant read-only access to its non-hidden Markdown files. Leave it unset to keep the original public-guidance-only server. Select the narrowest folder needed. A path supplied through a tool call cannot grant access. Retrieved content is sent to the AI client and may enter its model provider's context.
 
-The optional `read_workspace_note` tool accepts a relative path and a character offset, returning at most 6,000 characters and a continuation offset. `search_workspace_notes` returns up to 20 literal matches, reports when it stops at its traversal or result limit, and counts oversized files it skipped. Files larger than 100,000 bytes are rejected for direct reads. This search does not rank results.
+The optional `read_workspace_note` tool accepts a relative path and an offset in Unicode code points. Each page returns up to 6,000 code points and a continuation offset. `search_workspace_notes` returns up to 20 literal matches, reports when it stops at its traversal or result limit, and counts oversized and unreadable notes separately. Direct reads require UTF-8 files of at most 100,000 bytes.
 
 Workspace tools require Python 3.10+ on the server machine. Set `EW_PYTHON` to the interpreter's absolute path if it is outside the server's PATH. The public guidance tools require only Node. Windows pins ordinary directories during each operation. POSIX systems open each component relative to its parent directory descriptor. Access rejects redirected paths. Select a project on a local filesystem that supports hard links.
 

@@ -244,6 +244,11 @@ try {
     const result = run(item.home, ['install'], 5000);
     assertSpawned(result);
     assert.strictEqual(result.status, 0, result.stderr);
+    const installed = codexInstallAt(item.home);
+    const resources = require('../package.json').files.filter(file => file.startsWith('resources/'));
+    assert.deepStrictEqual(fs.readdirSync(path.join(installed, 'resources')).sort(),
+      resources.map(file => path.basename(file)).sort());
+    assert.ok(fs.existsSync(path.join(installed, 'skills/world-builder/scripts/resume-chapter.js')));
     const fallback = path.join(item.home, '.everyday-writer');
     assert.ok(result.stdout.includes('Resolved data root: ' + fallback));
     assert.ok(!fs.existsSync(path.join(fallback, 'config.json')));
